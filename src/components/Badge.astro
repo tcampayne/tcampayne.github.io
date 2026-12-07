@@ -1,0 +1,19 @@
+---
+export type Provenance = 'simulated' | 'public-data' | 'synthetic' | 'group' | 'source-unverified';
+interface Props { kind: Provenance; }
+const { kind } = Astro.props;
+const label: Record<Provenance, string> = {
+  simulated: 'Simulated outcome',
+  'public-data': 'Public dataset',
+  synthetic: 'Fictional example data',
+  group: 'Group project',
+  'source-unverified': 'Data source unverified',
+};
+---
+<span class={`badge badge-${kind}`}>{label[kind]}</span>
+<style>
+  .badge { display: inline-block; font-family: var(--font-mono); font-size: var(--fs-mono-xs); letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; line-height: 1.4; padding: 2px 8px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); color: var(--text-muted); background: var(--surface); white-space: nowrap; vertical-align: middle; }
+  .badge-simulated { color: var(--sim); background: var(--sim-bg); border-color: currentColor; }
+  .badge-synthetic { border-style: dashed; }
+  .badge-source-unverified { border-style: dashed; }
+</style>

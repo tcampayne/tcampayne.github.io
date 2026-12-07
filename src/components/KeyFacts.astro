@@ -1,0 +1,18 @@
+---
+interface Fact { term: string; detail: string; }
+interface Props { facts: Fact[]; label?: string; }
+const { facts, label = 'Key facts' } = Astro.props;
+---
+<aside class="keyfacts" aria-label={label}>
+  <dl>
+    {facts.map((f) => (<div><dt>{f.term}</dt><dd set:html={f.detail} /></div>))}
+  </dl>
+  <slot />
+</aside>
+<style>
+  .keyfacts { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-5); background: var(--surface); font-size: var(--fs-small); }
+  dl { margin: 0; display: grid; gap: var(--s-4); }
+  dt { font-family: var(--font-mono); font-size: var(--fs-mono-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); margin-bottom: 2px; }
+  dd { margin: 0; color: var(--text); line-height: 1.5; }
+  @media (min-width: 1024px) { .keyfacts { position: sticky; top: 80px; } }
+</style>

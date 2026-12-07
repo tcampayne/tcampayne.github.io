@@ -1,0 +1,38 @@
+---
+// Compact, accurate card visual for the Copilot: the routing order and the human boundary.
+const steps = [
+  { t: 'Rules & saved answers', s: 'deterministic first' },
+  { t: 'LLM', s: 'choose from confirmed facts' },
+  { t: 'Validator', s: 'grounded, or abstain' },
+  { t: 'Person', s: 'reviews · edits · submits', human: true },
+];
+---
+<svg viewBox="110 14 500 372" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="flow">
+  <defs><marker id="cf-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="ah" /></marker></defs>
+  {steps.map((st, i) => {
+    const y = 34 + i * 88;
+    return (
+      <g>
+        <rect x="150" y={y} width="340" height="64" rx="10" class={st.human ? 'box human' : i === 2 ? 'box guard' : 'box'} />
+        <text x="320" y={y + 28} text-anchor="middle" class="t">{st.t}</text>
+        <text x="320" y={y + 48} text-anchor="middle" class="s">{st.s}</text>
+        {i < steps.length - 1 && <line x1="320" x2="320" y1={y + 64} y2={y + 86} class="edge" marker-end="url(#cf-a)" />}
+      </g>
+    );
+  })}
+  <path d="M490 266 H560 V178 H496" class="edge dashed" marker-end="url(#cf-a)" />
+  <text x="568" y="226" class="s side">retry</text>
+  <text x="568" y="244" class="s side">once</text>
+</svg>
+<style>
+  .flow { width: 100%; height: 100%; font-family: var(--font-sans); }
+  .box { fill: var(--surface); stroke: var(--border-strong); }
+  .box.guard { stroke: var(--accent); stroke-width: 1.5; }
+  .box.human { fill: var(--sim-bg); stroke: var(--sim); stroke-width: 1.5; }
+  .t { fill: var(--text); font-size: 21px; font-weight: 600; }
+  .s { fill: var(--text-muted); font-size: 16px; }
+  .side { text-anchor: start; }
+  .edge { stroke: var(--text-subtle); stroke-width: 1.5; fill: none; }
+  .edge.dashed { stroke-dasharray: 4 4; }
+  .ah { fill: var(--text-subtle); }
+</style>

@@ -1,0 +1,63 @@
+---
+import Badge from './Badge.astro';
+import { promotion as p, usd, signedUsd } from '../data/promotion';
+// Build-time SVG: dot + 95% CI for simulated lift per user vs. the per-user discount cost (break-even line).
+const W = 640, H = 200, x0 = 150, x1 = 610, max = 45;
+const x = (v: number) => x0 + (v / max) * (x1 - x0);
+const ticks = [0, 10, 20, 30, 40];
+const rowY = 96;
+---
+<figure class="chart">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="lvc-title lvc-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="lvc-title">Simulated revenue lift per user compared with discount cost per user</title>
+    <desc id="lvc-desc">The estimated lift is {signedUsd(p.lift)} per user with a 95% confidence interval from {usd(p.ciLow)} to {usd(p.ciHigh)}. The discount costs {usd(p.cost)} per treated user, above the top of the interval, so net revenue impact is {usd(p.net)} per user.</desc>
+    <rect x={x(p.cost)} y="34" width={x1 - x(p.cost)} height="118" class="loss" />
+    {ticks.map((t) => (<g><line x1={x(t)} x2={x(t)} y1="34" y2="152" class="grid" /><text x={x(t)} y="172" class="tick" text-anchor="middle">${t}</text></g>))}
+    <text x={x0 - 12} y={rowY - 4} class="rowlabel" text-anchor="end">Lift per user</text>
+    <text x={x0 - 12} y={rowY + 14} class="rowsub" text-anchor="end">95% CI</text>
+    <line x1={x(p.ciLow)} x2={x(p.ciHigh)} y1={rowY} y2={rowY} class="ci" />
+    <line x1={x(p.ciLow)} x2={x(p.ciLow)} y1={rowY - 7} y2={rowY + 7} class="ci-cap" />
+    <line x1={x(p.ciHigh)} x2={x(p.ciHigh)} y1={rowY - 7} y2={rowY + 7} class="ci-cap" />
+    <circle cx={x(p.lift)} cy={rowY} r="7" class="dot" />
+    <text x={x(p.lift)} y={rowY - 16} class="val" text-anchor="middle">{signedUsd(p.lift)}</text>
+    <line x1={x(p.cost)} x2={x(p.cost)} y1="34" y2="152" class="cost" />
+    <text x={x(p.cost) - 6} y="26" class="costlabel" text-anchor="end">Discount cost {usd(p.cost)} per treated user</text>
+    <text x={x1} y="194" class="axis" text-anchor="end">Revenue per user over the 6-week post period</text>
+  </svg>
+  <figcaption>
+    <Badge kind="simulated" />
+    <span>Even the top of the interval ({usd(p.ciHigh)}) is below the discount cost, so the net revenue impact is <strong>{usd(p.net)} per user</strong> (about {usd(p.netCiLow)} to {usd(p.netCiHigh)}, holding cost fixed). That’s incremental revenue minus discount cost, not profit. A known +{p.injectedPct}% effect was planted in treated post-period revenue. {p.cohortUsers.toLocaleString('en-US')} users with post-period activity. Cost is 10% of treated spend. Margin, retention and cannibalization are not modeled.</span>
+  </figcaption>
+  <details>
+    <summary>View data table</summary>
+    <table>
+      <caption class="sr-only">Per-user lift, discount cost and net revenue impact</caption>
+      <thead><tr><th scope="col">Measure</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">95% CI</th></tr></thead>
+      <tbody>
+        <tr><td>Control mean revenue</td><td class="num">{usd(p.controlMean)}</td><td class="num">—</td></tr>
+        <tr><td>Treatment mean revenue</td><td class="num">{usd(p.treatedMean)}</td><td class="num">—</td></tr>
+        <tr><td>Lift per user (difference in means)</td><td class="num">{signedUsd(p.lift)}</td><td class="num">{usd(p.ciLow)} to {usd(p.ciHigh)}</td></tr>
+        <tr><td>Planted (true) effect for this cohort</td><td class="num">{signedUsd(p.trueEffect)}</td><td class="num">—</td></tr>
+        <tr><td>Discount cost per treated user</td><td class="num">{usd(p.cost)}</td><td class="num">held fixed</td></tr>
+        <tr><td>Net revenue impact per user (not profit)</td><td class="num">{usd(p.net)}</td><td class="num">{usd(p.netCiLow)} to {usd(p.netCiHigh)}</td></tr>
+      </tbody>
+    </table>
+  </details>
+</figure>
+<style>
+  .chart { margin: 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-5); background: var(--surface); }
+  svg { width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
+  .grid { stroke: var(--border); stroke-width: 1; }
+  .tick, .axis, .rowsub { fill: var(--text-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .rowlabel { fill: var(--text); font-size: 13px; font-weight: 600; }
+  .ci, .ci-cap { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
+  .dot { fill: var(--accent); stroke: var(--bg); stroke-width: 2; }
+  .val { fill: var(--text); font-size: 13px; font-weight: 600; font-family: var(--font-mono); }
+  .cost { stroke: var(--neg); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .costlabel { fill: var(--neg); font-size: 12px; font-weight: 600; }
+  .loss { fill: var(--neg); opacity: .06; }
+  figcaption { margin-top: var(--s-4); font-size: var(--fs-small); color: var(--text-muted); display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }
+  details { margin-top: var(--s-4); font-size: var(--fs-small); }
+  summary { cursor: pointer; color: var(--accent); font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; }
+  table { margin-top: var(--s-3); }
+</style>

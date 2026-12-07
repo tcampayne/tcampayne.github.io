@@ -1,0 +1,71 @@
+---
+// Sanitized, generic architecture diagram (no internal identifiers). Built from the private evidence notes, redrawn.
+import CopilotFlow from './CopilotFlow.astro';
+interface Props { compact?: boolean; }
+const { compact = false } = Astro.props;
+type Box = { id: string; x: number; y: number; w: number; h: number; title: string; sub?: string; kind?: 'human' | 'ai' | 'guard' | 'data' };
+const boxes: Box[] = [
+  { id: 'form', x: 20, y: 30, w: 210, h: 64, title: 'Application form', sub: 'in the candidate’s browser' },
+  { id: 'ext', x: 20, y: 150, w: 210, h: 64, title: 'Copilot extension', sub: 'reads fields · review state' },
+  { id: 'review', x: 20, y: 270, w: 210, h: 64, title: 'Candidate reviews', sub: 'edits locked · clicks Submit', kind: 'human' },
+  { id: 'kb', x: 310, y: 30, w: 210, h: 64, title: 'Confirmed facts', sub: 'approved records only', kind: 'data' },
+  { id: 'router', x: 310, y: 150, w: 210, h: 64, title: 'Policy router', sub: 'rules → profile → saved → AI', kind: 'guard' },
+  { id: 'eval', x: 310, y: 270, w: 210, h: 64, title: 'Tests & offline eval', sub: 'fixtures · held-out questions', kind: 'data' },
+  { id: 'llm', x: 610, y: 150, w: 190, h: 64, title: 'LLM', sub: 'structured output only', kind: 'ai' },
+  { id: 'val', x: 610, y: 270, w: 190, h: 64, title: 'Validator', sub: 'check → retry → abstain', kind: 'guard' },
+];
+const b = Object.fromEntries(boxes.map((x) => [x.id, x]));
+const cx = (k: string) => b[k].x + b[k].w / 2;
+const cy = (k: string) => b[k].y + b[k].h / 2;
+type Edge = { d: string; label?: string; lx?: number; ly?: number; dashed?: boolean; anchor?: 'start' | 'middle' };
+const edges: Edge[] = [
+  { d: `M${cx('form')} ${b.form.y + b.form.h} V${b.ext.y}`, label: 'field labels & types', lx: cx('form') + 8, ly: 126 },
+  { d: `M${b.ext.x + b.ext.w} ${cy('ext')} H${b.router.x}` },
+  { d: `M${cx('router')} ${b.router.y} V${b.kb.y + b.kb.h}`, label: 'look up', lx: cx('router') + 8, ly: 126 },
+  { d: `M${b.router.x + b.router.w} ${cy('router')} H${b.llm.x}`, label: 'AI-eligible only', lx: 565, ly: 172, anchor: 'middle' },
+  { d: `M${cx('llm')} ${b.llm.y + b.llm.h} V${b.val.y}` },
+  { d: `M${b.val.x} ${cy('val')} L${b.router.x + b.router.w - 40} ${b.router.y + b.router.h}`, label: 'answer or abstain', lx: 565, ly: 248, anchor: 'middle' },
+  { d: `M${cx('ext')} ${b.ext.y + b.ext.h} V${b.review.y}`, label: 'filled, with provenance', lx: cx('ext') + 8, ly: 246 },
+  { d: `M${b.review.x + b.review.w} ${cy('review')} H${b.eval.x}`, label: 'outcomes only', lx: 270, ly: 324, anchor: 'middle', dashed: true },
+];
+---
+<figure class={`diagram ${compact ? 'compact' : ''}`}>
+  <svg viewBox="0 0 820 350" aria-hidden="true" class="wide" xmlns="http://www.w3.org/2000/svg">
+    <desc>The extension reads form fields and sends them to a policy router. The router answers from rules, the profile and saved answers first, using confirmed facts. Only AI-eligible fields go to the language model, whose structured output must pass a validator or the field is left for the candidate. Filled fields appear with their provenance for the candidate to review, and the candidate submits. Field outcomes without values feed tests and an offline evaluation.</desc>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrowhead" /></marker>
+    </defs>
+    {edges.map((e) => (<g><path d={e.d} class={`edge ${e.dashed ? 'dashed' : ''}`} marker-end="url(#arrow)" />{e.label && !compact && <text x={e.lx} y={e.ly} text-anchor={e.anchor ?? 'start'} class="elabel">{e.label}</text>}</g>))}
+    {boxes.map((x) => (
+      <g>
+        <rect x={x.x} y={x.y} width={x.w} height={x.h} rx="8" class={`box ${x.kind ?? ''}`} />
+        <text x={x.x + 14} y={x.y + 27} class="btitle">{x.title}</text>
+        {x.sub && <text x={x.x + 14} y={x.y + 47} class="bsub">{x.sub}</text>}
+      </g>
+    ))}
+  </svg>
+  {!compact && <div class="narrow" aria-hidden="true"><CopilotFlow /></div>}
+  {!compact && <p class="sr-only">Copilot architecture: the extension reads form fields and sends them to a policy router. The router answers from rules, the profile and saved answers first, using confirmed facts. Only AI-eligible fields go to the language model, whose structured output must pass a validator or the field is left for the candidate. Filled fields appear with their provenance for the candidate to review, and the candidate submits. Field outcomes without values feed tests and an offline evaluation.</p>}
+  {!compact && (
+    <figcaption>Redrawn, simplified architecture. Generic component names; the example form and candidate are fictional. Boxes outlined in the accent colour are guardrails; the highlighted box is the person.</figcaption>
+  )}
+</figure>
+<style>
+  .diagram { margin: var(--s-6) 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-4); background: var(--surface); }
+  .diagram.compact { margin: 0; border: 0; padding: var(--s-3); background: transparent; }
+  svg { width: 100%; height: auto; font-family: var(--font-sans); }
+  .box { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1; }
+  .box.guard { stroke: var(--accent); stroke-width: 1.5; }
+  .box.ai { fill: var(--surface); stroke-dasharray: 4 3; }
+  .box.data { fill: var(--surface); }
+  .box.human { fill: var(--sim-bg); stroke: var(--sim); stroke-width: 1.5; }
+  .btitle { fill: var(--text); font-size: 14px; font-weight: 600; }
+  .bsub { fill: var(--text-subtle); font-size: 11.5px; }
+  .edge { fill: none; stroke: var(--text-subtle); stroke-width: 1.25; }
+  .edge.dashed { stroke-dasharray: 4 4; }
+  .arrowhead { fill: var(--text-subtle); }
+  .elabel { fill: var(--text-muted); font-size: 11px; }
+  .narrow { display: none; max-width: 360px; margin: 0 auto; }
+  @media (max-width: 640px) { .wide { display: none; } .narrow { display: block; } }
+  figcaption { font-size: var(--fs-small); color: var(--text-muted); margin-top: var(--s-3); }
+</style>

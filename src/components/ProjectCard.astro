@@ -1,0 +1,37 @@
+---
+import Badge from './Badge.astro';
+import type { Project } from '../data/projects';
+interface Props { project: Project; wide?: boolean; }
+const { project: p, wide = false } = Astro.props;
+---
+<article class:list={['card', { wide }]}>
+  <div class="visual" aria-hidden="true"><slot /></div>
+  <div class="body">
+    <h3><a href={`/projects/${p.slug}/`} class="stretched">{p.name}</a></h3>
+    <p class="sub">{p.eyebrow}</p>
+    <p class="summary">{p.summary}</p>
+    <div class="meta">{p.provenance.map((k) => <Badge kind={k} />)}</div>
+  </div>
+</article>
+<style>
+  .card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow: hidden; transition: border-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+  .card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .card:focus-within { border-color: var(--accent); }
+  .visual { aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; padding: var(--s-5); }
+  .visual :global(svg) { width: 100%; height: 100%; }
+  .visual :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: var(--r-sm); }
+  .body { padding: var(--s-5) var(--s-5) var(--s-6); display: flex; flex-direction: column; flex: 1; }
+  h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
+  .stretched { color: var(--text); text-decoration: none; }
+  .stretched::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-md); }
+  .stretched:focus-visible { outline: none; }
+  .stretched:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sub { color: var(--text-muted); margin: var(--s-1) 0 var(--s-4); }
+  .summary { color: var(--text-muted); font-size: 0.9375rem; margin-bottom: var(--s-5); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: auto; }
+  @media (min-width: 1024px) {
+    .wide { flex-direction: row; grid-column: 1 / -1; }
+    .wide .visual { flex: 1.15; border-bottom: 0; border-right: 1px solid var(--border); aspect-ratio: auto; min-height: 320px; }
+    .wide .body { flex: 1; justify-content: center; padding: var(--s-7); }
+  }
+</style>

@@ -1,0 +1,119 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import MetricCallout from '../../components/MetricCallout.astro';
+import LiftVsCost from '../../components/LiftVsCost.astro';
+import WeeklyChart from '../../components/WeeklyChart.astro';
+import { promotion as p, usd, signedUsd } from '../../data/promotion';
+const n = (v: number) => v.toLocaleString('en-US');
+---
+<CaseStudy
+  slug="promotion-incrementality"
+  title="Should we roll out a 10% discount?"
+  dek="A randomized promotion study with a planted effect: does the analysis find the true lift, and is the lift worth the discount?"
+  description="Promotion incrementality simulation study: SQL and Python experiment analysis that recovered a planted +8% effect and showed a blanket 10% discount loses about $9 per user."
+  provenance={['simulated', 'public-data']}
+  facts={[
+    { term: 'Question', detail: 'Does a 10% discount for high-value customers create revenue that would not have happened anyway, and is it worth the cost?' },
+    { term: 'Decision', detail: 'Do not roll out a blanket 10% discount. Retest smaller or more targeted offers.' },
+    { term: 'My role', detail: 'Independent project covering experimental design, SQL data marts, causal inference, statistical analysis, decision modeling and interactive application development.' },
+    { term: 'Data', detail: `Public Instacart orders with simulated prices. ${n(p.panelUsers)} high-value users, ${n(p.cohortUsers)} in the analysis cohort.` },
+    { term: 'Methods', detail: 'Difference in means with Welch CI, difference-in-differences, event study, synthetic control, causal forest' },
+    { term: 'Tools', detail: 'PostgreSQL, Python (pandas, statsmodels, EconML), Streamlit, pytest' },
+  ]}
+  links={[
+    { label: 'Source code', href: p.repo },
+    { label: 'Analysis notebook', href: `${p.repo}/blob/main/analysis/02_inference.ipynb` },
+    { label: 'Interactive app (optional)', href: p.demo, note: 'Free hosting; may take ~30 seconds to wake.' },
+  ]}
+>
+  <Fragment slot="summary">
+    <p>Before a team rolls out a discount, it needs two answers: does the discount <em>cause</em> extra spending, and is that extra spending worth what the discount costs? I built an experiment pipeline to answer both. The treatment effect is simulated: I planted a known +{p.injectedPct}% uplift, which let me check the analysis against the true answer.</p>
+    <p><strong>Result:</strong> the analysis estimated {signedUsd(p.lift)} per user against a true {signedUsd(p.trueEffect)}. But the discount cost {usd(p.cost)} per treated user, so the promotion’s <strong>net revenue impact is {usd(p.net)} per user</strong>: it gives away more in discounts than it adds in revenue. I recommended against a blanket rollout.</p>
+  </Fragment>
+
+  <Fragment slot="lead">
+  <div class="metrics">
+    <MetricCallout label="Lift per user" value={signedUsd(p.lift)} interval={`95% CI ${usd(p.ciLow)} to ${usd(p.ciHigh)}`} provenance="simulated">+{p.liftPct}% vs control. True planted effect: {signedUsd(p.trueEffect)}.</MetricCallout>
+    <MetricCallout label="Discount cost" value={usd(p.cost)} interval="per treated user" provenance="simulated">10% of treated users’ post-period spend.</MetricCallout>
+    <MetricCallout label="Net revenue impact" value={usd(p.net)} interval={`per user · ≈ ${usd(p.netCiLow)} to ${usd(p.netCiHigh)}`} provenance="simulated" tone="neg">Incremental revenue minus discount cost. Not profit: margins aren’t modeled.</MetricCallout>
+  </div>
+
+  <WeeklyChart />
+
+  <LiftVsCost />
+  </Fragment>
+
+  <h2 id="decision">The decision</h2>
+  <p>The discount does increase spending, and the increase is statistically clear: the interval excludes zero by a wide margin. But it doesn’t pay for itself. A 10% discount gives back {usd(p.cost)} per treated user, while the lift is at most {usd(p.ciHigh)} even at the optimistic end of the interval.</p>
+  <div class="callout">
+    <p><strong>Recommendation:</strong> don’t launch a blanket 10% discount. If the goal is growth rather than short-term revenue, test a smaller discount, or one targeted at users whose baseline spend makes the economics work, and measure margin and repeat purchasing, not just revenue.</p>
+  </div>
+
+  <h2 id="setup">How the study is set up</h2>
+  <p>The public Instacart dataset has orders and products but no prices and no calendar dates, so parts of this study are simulated. Being explicit about which parts is what makes the result trustworthy.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Study setup: what is real and what is simulated">
+    <table>
+      <thead><tr><th scope="col">Element</th><th scope="col">What I did</th><th scope="col">Real or simulated</th></tr></thead>
+      <tbody>
+        <tr><td>Orders and baskets</td><td>Public Instacart orders, aggregated to a user-week panel in SQL</td><td>Real public data</td></tr>
+        <tr><td>Prices and revenue</td><td>Product prices generated deterministically, then summed per order</td><td>Simulated</td></tr>
+        <tr><td>Timeline</td><td>Six pre-period and six post-period weeks on each user’s own order timeline (no calendar dates exist)</td><td>Derived</td></tr>
+        <tr><td>Eligibility</td><td>Top 30% of users by pre-period revenue: {n(p.panelUsers)} users</td><td>Derived</td></tr>
+        <tr><td>Assignment</td><td>User-level 50/50 treatment and control (pre-period balance: standardized difference {p.preBalanceSmd})</td><td>Simulated assignment</td></tr>
+        <tr><td>Treatment effect</td><td>+{p.injectedPct}% revenue for treated users in the post-period</td><td>Planted (known truth)</td></tr>
+        <tr><td>Discount cost</td><td>10% of treated users’ post-period spend</td><td>Assumption</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="population">Which users does the estimate cover?</h2>
+  <p>Assignment was randomized across all {n(p.panelUsers)} high-value users. The headline estimate uses the {n(p.cohortUsers)} who had any activity after assignment. In a real experiment that choice needs justifying, because conditioning on post-assignment behavior can break randomization. So I report both:</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Estimates for the active cohort and the full randomized cohort">
+    <table>
+      <thead><tr><th scope="col">Population</th><th scope="col" class="num">Users</th><th scope="col" class="num">Lift per user (95% CI)</th><th scope="col" class="num">Discount cost</th><th scope="col" class="num">Net revenue impact</th></tr></thead>
+      <tbody>
+        <tr><td>Active after assignment (headline)</td><td class="num">{n(p.cohortUsers)}</td><td class="num">{signedUsd(p.lift)} ({usd(p.ciLow)} to {usd(p.ciHigh)})</td><td class="num">{usd(p.cost)}</td><td class="num">{usd(p.net)}</td></tr>
+        <tr><td>All randomized users, zero spend if inactive (intention-to-treat style)</td><td class="num">{n(p.panelUsers)}</td><td class="num">{signedUsd(p.ittLift)} ({usd(p.ittCiLow)} to {usd(p.ittCiHigh)})</td><td class="num">{usd(p.ittCost)}</td><td class="num">{usd(p.ittNet)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Here the two agree because the simulation changes how much people spend, not whether they come back: {p.activeShare}% of users were active in <em>both</em> arms, so there is no differential drop-out. The active cohort is the headline for two reasons. The planted effect is defined on observed purchases, which makes it the population where the estimate can be checked against the truth. And on a user-relative timeline, a missing week can mean the user’s recorded history ended rather than that they spent nothing, which makes the zero-fill an assumption. In a real calendar-time experiment I’d make intention-to-treat the primary estimate.</p>
+
+  <h2 id="truth">Did the analysis find the truth?</h2>
+  <p>Planting the effect turns the project into a test of the method. If the pipeline, assignment or estimator were wrong, the estimate would drift away from the known answer.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Estimates compared with the planted effect">
+    <table>
+      <thead><tr><th scope="col">Method</th><th scope="col" class="num">Estimate</th><th scope="col">Against the truth</th></tr></thead>
+      <tbody>
+        <tr><td>Difference in means, per user</td><td class="num">{signedUsd(p.lift)}</td><td>True effect {signedUsd(p.trueEffect)}. The {usd(p.lift - p.trueEffect)} gap is chance imbalance, well inside the CI.</td></tr>
+        <tr><td>Difference-in-differences, per user-week</td><td class="num">$8.41–$8.74</td><td>About 8% of weekly baseline spend, consistent with the planted effect.</td></tr>
+        <tr><td>Synthetic control</td><td class="num">$10.94</td><td>Overstates the effect, with limited evidence of pre-period fit. Treated as a sensitivity check only.</td></tr>
+        <tr><td>Causal forest (heterogeneity)</td><td class="num">—</td><td>Predicts “segments”, but they track baseline spend: by quartile of pre-period weekly spend, dollar lift rises while percent lift stays near 8% (7.1–10.0%, sampling noise). A constant 8% effect has no real segments to find.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The last row is the most useful lesson. Heterogeneity models will always produce <em>some</em> spread, and with a constant planted effect any “high-response segment” would be a false discovery. I report the forest as a null check, not as a targeting result.</p>
+
+  <h2 id="limitations">Limitations</h2>
+  <ul>
+    <li><strong>The effect and prices are simulated.</strong> This shows the method and the decision logic. It is not evidence about real Instacart customers or real discounts.</li>
+    <li><strong>Revenue, not profit.</strong> “Net revenue impact” is incremental revenue minus the discount’s cost. Product margins aren’t simulated, so this isn’t a profit estimate.</li>
+    <li><strong>Simple cost model.</strong> No retention, cannibalization or long-term effects.</li>
+    <li><strong>Upstream provenance.</strong> The exact price formula, assignment procedure and staging SQL are not in the public repository. The repository says so and starts from the published panel.</li>
+  </ul>
+
+  <h2 id="reproduce">Reproduce it</h2>
+  <p>The tests recompute every number on this page from the published panel.</p>
+  <pre tabindex="0" role="region" aria-label="Commands to reproduce the analysis"><code>git clone {p.repo}.git
+cd targeted-promotion-incrementality-experiment
+python -m pip install -r requirements-dev.txt
+python -m pytest            # recomputes lift, CI, cost and net
+streamlit run app/streamlit_app.py</code></pre>
+
+  <h2 id="next">What I’d do next</h2>
+  <ul>
+    <li>Pre-register the decision rule (net per user &gt; 0 at the lower CI bound) before reading results.</li>
+    <li>Test 5% and targeted variants, and add margin and 90-day retention to the decision model.</li>
+    <li>Run a power analysis so the next test is sized for the smallest net effect worth acting on.</li>
+  </ul>
+</CaseStudy>

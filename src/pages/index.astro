@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WeeklyChart from '../components/WeeklyChart.astro';
+import CopilotFlow from '../components/CopilotFlow.astro';
+import { site } from '../data/site';
+import { published } from '../data/projects';
+import fpaShot from '../assets/fpa-overview.png';
+
+// High-level and metric-free by design: no employer data, metrics or logos. Text wordmarks only.
+const experience = [
+  { org: 'Universal Destinations & Experiences', role: 'Data Science Intern, Audience Science', dates: 'Sep 2026 – Present', line: 'Predictive modeling, customer identity resolution, audience segmentation and point-in-time feature engineering.' },
+  { org: 'Walmart', role: 'Merchandising Analyst Intern', dates: 'Jun – Aug 2026', line: 'Co-purchase recommendation systems, commercial optimization and A/B experiment design.' },
+  { org: 'Black & Gold Analytics', role: 'Vice President of Analytics', dates: 'Jan 2025 – Present', line: 'Lead student analytics initiatives across predictive modeling, statistical analysis and business insights.' },
+];
+---
+<Base>
+  <section class="hero container">
+    <p class="eyebrow hero-eyebrow">{site.eyebrow}</p>
+    <h1 class="display">{site.name}</h1>
+    <p class="tagline">{site.headline}</p>
+    <p class="lede">{site.lede}</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#work">View my work <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-secondary" href={site.links.linkedin} rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>
+    </div>
+    <p class="edu small">{site.education}</p>
+  </section>
+
+  <section id="experience" class="exp-band" aria-labelledby="exp-h">
+    <div class="container">
+      <h2 id="exp-h" class="eyebrow">Experience</h2>
+      <ol class="exp">
+        {experience.map((e) => (
+          <li>
+            <p class="org">{e.org}</p>
+            <p class="role">{e.role}</p>
+            <p class="when small">{e.dates}</p>
+            <p class="line small">{e.line}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section id="work" class="section container" aria-labelledby="work-h">
+    <div class="section-head">
+      <h2 id="work-h">Selected work</h2>
+      <p class="small muted">Each case study covers the decision, method, evidence and limitations.</p>
+    </div>
+    <div class="cards">
+      {published.map((proj, i) => (
+        <ProjectCard project={proj} wide={published.length % 2 === 1 && i === published.length - 1}>
+          {proj.slug === 'promotion-incrementality' && <WeeklyChart compact />}
+          {proj.slug === 'application-copilot' && <CopilotFlow />}
+          {proj.slug === 'fpa-dashboard' && <Image src={fpaShot} alt="" widths={[560, 900]} sizes="(min-width: 1024px) 560px, 100vw" />}
+        </ProjectCard>
+      ))}
+    </div>
+  </section>
+
+  <section id="contact" class="section container" aria-labelledby="contact-h">
+    <div class="contact">
+    <h2 id="contact-h">Let’s talk</h2>
+    <p class="muted">I’m looking for roles in data science, AI product, analytics and solutions engineering. LinkedIn is the fastest way to reach me.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href={site.links.linkedin} rel="noopener">Message me on LinkedIn<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>
+      <a class="btn btn-secondary" href={site.links.github} rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>
+    </div>
+    <p class="small muted email">Or email <a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { padding-top: 52px; padding-bottom: 40px; }
+  @media (min-width: 1024px) { .hero { padding-top: 104px; padding-bottom: 80px; } }
+  .hero-eyebrow { color: var(--accent); }
+  .display { font-size: var(--fs-display); line-height: 1.05; letter-spacing: -0.03em; margin: var(--s-4) 0 var(--s-4); }
+  .tagline { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); line-height: 1.35; color: var(--text); max-width: 34ch; letter-spacing: -0.01em; margin-bottom: var(--s-4); }
+  .lede { color: var(--text-muted); max-width: 62ch; margin-bottom: var(--s-6); }
+  .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
+  .edu { color: var(--text-subtle); margin: var(--s-6) 0 0; }
+  .exp-band { border-block: 1px solid var(--border); padding-block: var(--s-7); }
+  .exp-band .eyebrow { margin-bottom: var(--s-5); }
+  .exp { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-6); }
+  .exp li { margin: 0; }
+  @media (min-width: 768px) { .exp { grid-template-columns: repeat(3, 1fr); gap: var(--s-6); } }
+  .org { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: var(--s-1); }
+  .role { color: var(--text); margin-bottom: 0; }
+  .when { font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: var(--s-3); }
+  .line { color: var(--text-muted); margin: 0; }
+  .cards { display: grid; gap: var(--s-5); }
+  @media (min-width: 1024px) { .cards { grid-template-columns: 1fr 1fr; } }
+  .contact { max-width: 720px; border-top: 1px solid var(--border); padding-top: var(--s-8); }
+  #contact { padding-top: 0; }
+  .contact h2 { margin-bottom: var(--s-4); }
+  .email { margin-top: var(--s-5); }
+</style>

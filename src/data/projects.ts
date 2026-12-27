@@ -12,6 +12,7 @@ export interface Project {
   tools: string[];
   // Draft projects build locally for review but are excluded from navigation until approved.
   publish: boolean;
+  featured?: boolean;
 }
 
 // Order = reading order on the home page and prev/next navigation.
@@ -49,6 +50,30 @@ export const projects: Project[] = [
     tools: ['Tableau', 'LOD expressions', 'Excel'],
     publish: true,
   },
+  {
+    slug: 'libtech-conjoint',
+    name: 'LibTech Semester Access',
+    title: 'How should UCF design a semester laptop loan?',
+    eyebrow: 'Product discovery & pricing',
+    summary:
+      'Our UCF team used focus groups and 84 conjoint responses to recommend a semester-long laptop loan included in tuition.',
+    provenance: ['group'],
+    tools: ['Focus groups', 'Choice-based conjoint', 'Sawtooth Discover'],
+    publish: true,
+  },
+  {
+    slug: 'costco-meal-prep',
+    name: 'Costco Meal Prep Strategy',
+    title: 'What would make a Costco meal-prep launch viable?',
+    eyebrow: 'Product strategy & financial modeling',
+    summary:
+      'A UCF team proposal for two meal-prep formats. The financial model shows how food-court demand changes the rollout decision.',
+    provenance: ['group', 'projected'],
+    tools: ['Excel', 'Competitive analysis', 'Discounted cash flow'],
+    publish: true,
+    featured: false,
+  },
 ];
 
 export const published = projects.filter((p) => p.publish);
+export const featured = published.filter((p) => p.featured !== false);

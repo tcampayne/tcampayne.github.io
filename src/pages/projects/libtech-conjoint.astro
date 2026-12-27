@@ -1,0 +1,70 @@
+---
+import BarComparison from '../../components/BarComparison.astro';
+import { libtech } from '../../data/libtech';
+import { projects } from '../../data/projects';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+
+const project = projects.find(({ slug }) => slug === 'libtech-conjoint')!;
+const { responses, relativeImportance, loan, configuration } = libtech;
+const percent = (value: number) => `${value.toFixed(2)}%`;
+const semesterFee = `$${loan.fee.toFixed(2)}`;
+const importance = relativeImportance.reduce((total, attribute) => total + attribute.value, 0);
+const configurationChange = (configuration.recommended - configuration.original).toFixed(2);
+---
+<CaseStudy
+  slug={project.slug}
+  title={project.title}
+  dek="A UCF team product research project on making reliable laptops available for a full semester."
+  description="How a UCF student team used focus groups and choice-based conjoint analysis to design a semester laptop loan and estimate the value of longer access."
+  provenance={project.provenance}
+  facts={[
+    { term: 'My role', detail: 'I worked across discovery, survey design, analysis and the pilot recommendation as part of the UCF team.' },
+    { term: 'Research', detail: `Two focus groups and ${responses} completed conjoint responses.` },
+    { term: 'Method', detail: 'Choice-based conjoint, scenario simulation and continuous price interpolation in Sawtooth Discover.' },
+    { term: 'Decision', detail: 'Pilot a semester loan included in tuition with a basic laptop and device replacement.' },
+  ]}
+  links={[
+    { label: 'See modeled preference', href: '#pricing' },
+    { label: 'Read the research notes', href: '#research-notes' },
+  ]}
+>
+  <Fragment slot="summary">
+    <p>Renewing short-term loans can be difficult for students who need a reliable laptop every day. I helped our team translate that problem into choices about price, loan length and support. Price and duration accounted for <strong>{percent(importance)} of modeled attribute importance</strong>, so we proposed a full-semester loan included in tuition.</p>
+  </Fragment>
+
+  <Fragment slot="lead">
+    <div id="pricing">
+      <BarComparison
+        title="What longer access was worth in the model"
+        rows={[
+          { label: 'One week, included in tuition', value: loan.weekIncluded, secondary: true },
+          { label: 'One semester, included in tuition', value: loan.semesterIncluded },
+          { label: `One semester, ${semesterFee} added fee`, value: loan.semesterWithFee, secondary: true },
+        ]}
+        max={100}
+        formatValue={percent}
+      >
+        <p>Simulated share of preference for the proposed loan across three pricing scenarios. Based on {responses} completed conjoint responses.</p>
+      </BarComparison>
+      <p class="pricing-note">With tuition-included pricing, simulated preference rose from {percent(loan.weekIncluded)} to {percent(loan.semesterIncluded)} when the loan extended to a full semester. The team’s continuous-price simulator estimated a <strong>{semesterFee} premium per semester</strong> for that extension. At that modeled fee, preference returned to the one-week baseline.</p>
+    </div>
+  </Fragment>
+
+  <h2 id="discovery">How we designed the study</h2>
+  <p>Two focus groups surfaced three practical needs: low cost, dependable access throughout the term and a way to keep working if a device broke. We translated those needs into six attributes for a choice-based survey: price, loan duration, laptop quality, eligibility, damage responsibility and support.</p>
+  <p>We used Sawtooth Discover to estimate how the attributes influenced choices and compare loan configurations with short-term campus loans, a commercial rental option and the option to choose none.</p>
+
+  <h2 id="recommendation">What we recommended</h2>
+  <p>Offer a basic laptop for a full semester, include the loan in tuition and offer device replacement. A basic laptop and a high-performance laptop scored almost identically in the model, so the pilot could start with the simpler option. We also proposed first-come access and program-covered damage.</p>
+  <p>Changing those features together moved simulated preference from <strong>{percent(configuration.original)} to {percent(configuration.recommended)}</strong> compared with our original concept, a {configurationChange}-percentage-point difference.</p>
+  <p>Start with a limited pilot. Track applications, device utilization, cost per loan and student satisfaction before committing to a larger program.</p>
+
+  <h2 id="research-notes">How to read the results</h2>
+  <p>The comparisons use choices made in a survey and shares estimated by the simulator. The {semesterFee} figure is an interpolated willingness-to-pay estimate for a longer loan under the study’s scenario assumptions. A pilot would help validate uptake and operating costs.</p>
+  <p class="small muted">Research source: UCF MAR 4832 team study, <cite>LibTech Semester Access</cite>, December 2026. Results and scenario exhibits come from the team’s final report.</p>
+</CaseStudy>
+
+<style>
+  .pricing-note { margin: var(--s-4) 0 0; color: var(--text-muted); }
+  .pricing-note strong { color: var(--text); }
+</style>

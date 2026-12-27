@@ -17,7 +17,7 @@ const { project: p, wide = false } = Astro.props;
   .card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow: hidden; transition: border-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
   .card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-2); }
   .card:focus-within { border-color: var(--accent); }
-  .visual { aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); display: grid; place-items: center; overflow: hidden; padding: var(--s-5); }
+  .visual { aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; padding: var(--s-5); }
   .visual :global(svg) { width: 100%; height: 100%; }
   .visual :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: var(--r-sm); }
   .body { padding: var(--s-5) var(--s-5) var(--s-6); display: flex; flex-direction: column; flex: 1; }
@@ -25,7 +25,7 @@ const { project: p, wide = false } = Astro.props;
   .stretched { color: var(--text); text-decoration: none; }
   .stretched::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-md); }
   .stretched:focus-visible { outline: none; }
-  .stretched:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stretched:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; }
   .sub { color: var(--text-muted); margin: var(--s-1) 0 var(--s-4); }
   .summary { color: var(--text-muted); font-size: 0.9375rem; margin-bottom: var(--s-5); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: auto; }

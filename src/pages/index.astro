@@ -4,9 +4,13 @@ import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import WeeklyChart from '../components/WeeklyChart.astro';
 import CopilotFlow from '../components/CopilotFlow.astro';
+import BarComparison from '../components/BarComparison.astro';
 import { site } from '../data/site';
-import { published } from '../data/projects';
+import { featured, published } from '../data/projects';
+import { libtech } from '../data/libtech';
 import fpaShot from '../assets/fpa-overview.png';
+
+const secondary = published.filter((project) => project.featured === false);
 
 // High-level and metric-free by design: no employer data, metrics or logos. Text wordmarks only.
 const experience = [
@@ -47,17 +51,42 @@ const experience = [
   <section id="work" class="section container" aria-labelledby="work-h">
     <div class="section-head">
       <h2 id="work-h">Selected work</h2>
-      <p class="small muted">Each case study covers the decision, method, evidence and limitations.</p>
     </div>
     <div class="cards">
-      {published.map((proj, i) => (
-        <ProjectCard project={proj} wide={published.length % 2 === 1 && i === published.length - 1}>
+      {featured.map((proj, i) => (
+        <ProjectCard project={proj} wide={featured.length % 2 === 1 && i === featured.length - 1}>
           {proj.slug === 'promotion-incrementality' && <WeeklyChart compact />}
           {proj.slug === 'application-copilot' && <CopilotFlow />}
-          {proj.slug === 'fpa-dashboard' && <Image src={fpaShot} alt="" widths={[560, 900]} sizes="(min-width: 1024px) 560px, 100vw" />}
+          {proj.slug === 'fpa-dashboard' && <Image class="dashboard-preview" src={fpaShot} alt="" widths={[560, 900]} sizes="(min-width: 1120px) 480px, (min-width: 768px) 45vw, 90vw" />}
+          {proj.slug === 'libtech-conjoint' && (
+            <BarComparison
+              title="Simulated preference by loan term"
+              rows={[
+                { label: 'One week', value: libtech.loan.weekIncluded, secondary: true },
+                { label: 'One semester', value: libtech.loan.semesterIncluded },
+              ]}
+              max={100}
+              formatValue={(value) => `${value.toFixed(2)}%`}
+              compact
+            />
+          )}
         </ProjectCard>
       ))}
     </div>
+    {secondary.length > 0 && (
+      <div class="more-work">
+        <h3>Additional work</h3>
+        {secondary.map((project) => (
+          <a class="secondary-project" href={`/projects/${project.slug}/`}>
+            <span>
+              <strong>{project.name}</strong>
+              <span class="small muted">{project.summary}</span>
+            </span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    )}
   </section>
 
   <section id="contact" class="section container" aria-labelledby="contact-h">
@@ -91,7 +120,20 @@ const experience = [
   .when { font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: var(--s-3); }
   .line { color: var(--text-muted); margin: 0; }
   .cards { display: grid; gap: var(--s-5); }
-  @media (min-width: 1024px) { .cards { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 768px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .cards :global(img.dashboard-preview) { width: auto; height: auto; max-width: 100%; max-height: 100%; }
+  .more-work { margin-top: var(--s-7); }
+  .more-work h3 { margin-bottom: var(--s-3); }
+  .secondary-project {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--s-4);
+    padding: var(--s-4) var(--s-5); border: 1px solid var(--border); border-radius: var(--r-md);
+    background: var(--surface); color: var(--text); text-decoration: none;
+    transition: border-color var(--dur-1) var(--ease);
+  }
+  .secondary-project:hover { border-color: var(--border-strong); }
+  .secondary-project strong, .secondary-project .small { display: block; }
+  .secondary-project .small { margin-top: var(--s-1); }
+  .secondary-project .arrow { color: var(--accent); }
   .contact { max-width: 720px; border-top: 1px solid var(--border); padding-top: var(--s-8); }
   #contact { padding-top: 0; }
   .contact h2 { margin-bottom: var(--s-4); }

@@ -1,0 +1,60 @@
+---
+interface Row {
+  label: string;
+  value: number;
+  secondary?: boolean;
+}
+
+interface Props {
+  title: string;
+  rows: readonly Row[];
+  formatValue: (value: number) => string;
+  max: number;
+  min?: number;
+  compact?: boolean;
+}
+
+const { title, rows, formatValue, min = 0, max, compact = false } = Astro.props;
+const position = (value: number) => ((value - min) / (max - min)) * 100;
+const zero = position(0);
+---
+<figure class:list={['bar-comparison', { compact }]}>
+  <figcaption>
+    <strong>{title}</strong>
+    {!compact && <slot />}
+  </figcaption>
+  <dl style={`--zero: ${zero}%`}>
+    {rows.map(({ label, value, secondary }) => (
+      <div class="row">
+        <dt>{label}</dt>
+        <dd>{formatValue(value)}</dd>
+        <dd class:list={['track', { centered: min < 0 }]} aria-hidden="true">
+          <span
+            class:list={['bar', { secondary, negative: value < 0 }]}
+            style={`--start: ${Math.min(position(value), zero)}%; --length: ${Math.abs(position(value) - zero)}%`}
+          ></span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+<style>
+  .bar-comparison { margin: 0; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  figcaption { margin-bottom: var(--s-5); color: var(--text); }
+  figcaption strong { display: block; line-height: 1.35; font-size: 1.125rem; }
+  figcaption :global(p) { margin: var(--s-2) 0 0; color: var(--text-muted); font-size: var(--fs-small); }
+  dl { display: grid; gap: var(--s-4); margin: 0; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: var(--s-2); align-items: baseline; }
+  dt, dd { font-size: var(--fs-small); line-height: 1.4; }
+  dd { margin: 0; font-family: var(--font-mono); color: var(--text); font-weight: 500; white-space: nowrap; }
+  .track { grid-column: 1 / -1; position: relative; height: 10px; background: var(--surface-2); border-radius: 3px; }
+  .track.centered::after { content: ''; position: absolute; inset-block: -2px; inset-inline-start: var(--zero); border-inline-start: 1px solid var(--text-subtle); }
+  .bar { position: absolute; inset-block: 0; inset-inline-start: var(--start); width: var(--length); border-radius: inherit; background: var(--accent); }
+  .bar.secondary { background: var(--text-subtle); }
+  .bar.negative { background: var(--neg); }
+  .compact { width: min(100%, 320px); padding: 0; border: 0; background: transparent; }
+  .compact figcaption { margin-bottom: var(--s-4); }
+  .compact figcaption strong { font-size: var(--fs-small); font-weight: 600; }
+  .compact dl { gap: var(--s-3); }
+  .compact .track { background: var(--border); height: 8px; }
+</style>

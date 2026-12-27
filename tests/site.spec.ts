@@ -1,7 +1,14 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const pages = ['/', '/projects/promotion-incrementality/', '/projects/application-copilot/', '/projects/fpa-dashboard/', '/404.html'];
+const projectPages = [
+  '/projects/promotion-incrementality/',
+  '/projects/application-copilot/',
+  '/projects/fpa-dashboard/',
+  '/projects/libtech-conjoint/',
+  '/projects/costco-meal-prep/',
+];
+const pages = ['/', ...projectPages, '/404.html'];
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -129,11 +136,59 @@ test('Copilot surfaces four capabilities, approved ownership, and requires confi
 
 test('case-study mobile order: findings and visuals come before the key-facts panel', async ({ page }, info) => {
   test.skip(info.project.name !== 'mobile');
-  for (const path of ['/projects/promotion-incrementality/', '/projects/application-copilot/', '/projects/fpa-dashboard/']) {
+  for (const path of projectPages) {
     await page.goto(path);
     const lead = await page.locator('.cs-lead').boundingBox();
     const aside = await page.locator('.case-aside').boundingBox();
     expect(lead!.y, path).toBeLessThan(aside!.y);
+  }
+});
+
+test('LibTech follows the featured work and Costco is reachable as additional work', async ({ page }) => {
+  await page.goto('/#work');
+  await expect(page.locator('#work article h3 a')).toHaveText([
+    'Promotion Incrementality',
+    'AI Application Copilot',
+    'FP&A Profitability Dashboard',
+    'LibTech Semester Access',
+  ]);
+  const costco = page.getByRole('link', { name: /Costco Meal Prep Strategy/ });
+  await expect(costco).toHaveCount(1);
+  await costco.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would make a Costco meal-prep launch viable?');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Costco Meal Prep Strategy');
+  await page.getByRole('link', { name: 'All work' }).click();
+  await page.getByRole('link', { name: 'LibTech Semester Access' }).click();
+  await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /FP&A Profitability Dashboard/ })).toBeVisible();
+});
+
+test('new case studies link to accessible evidence and serve their social previews', async ({ page, request }) => {
+  const checks = [
+    {
+      path: '/projects/libtech-conjoint/',
+      link: 'See modeled preference',
+      values: ['44.92%', '57.02%', '$37.08'],
+    },
+    {
+      path: '/projects/costco-meal-prep/',
+      link: 'See the demand sensitivity',
+      values: ['+$32.03M', '−$71.58M'],
+    },
+  ];
+  for (const { path, link, values } of checks) {
+    await page.goto(path);
+    const evidence = page.getByRole('link', { name: link });
+    const hash = await evidence.getAttribute('href');
+    expect(hash).toMatch(/^#/);
+    await evidence.click();
+    const figure = page.locator(`${hash} figure`);
+    await expect(figure).toBeVisible();
+    for (const value of values) await expect(figure).toContainText(value);
+
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    const response = await request.get(new URL(image!).pathname);
+    expect(response.ok()).toBeTruthy();
+    expect(response.headers()['content-type']).toContain('image/png');
   }
 });
 

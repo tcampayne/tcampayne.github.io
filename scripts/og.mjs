@@ -20,11 +20,19 @@ const cards = [
   { file: 'promotion-incrementality', eyebrow: 'Case study · Experimentation', title: 'Should we roll out a 10% discount?', dek: 'Planted +8% effect recovered ($28.50 vs $27.99 per user). The discount costs $37.79, so the net is −$9.29.', badge: 'Simulated outcome' },
   { file: 'application-copilot', eyebrow: 'Case study · Applied AI', title: 'An AI copilot that drafts, but never submits', dek: 'Rules first, AI last. Ground it or abstain. Never overwrite the person.' },
   { file: 'fpa-dashboard', eyebrow: 'Case study · BI', title: 'Where do profits come from across industries?', dek: 'A Tableau dashboard comparing revenue, margin, R&D and advertising, 2000–2023.' },
+  { file: 'libtech-conjoint', eyebrow: 'Case study · Product research', title: 'How should UCF design a semester laptop loan?', dek: 'Focus groups and conjoint research informed a semester-long laptop loan included in tuition.' },
+  { file: 'costco-meal-prep', eyebrow: 'Case study · Product strategy', title: 'What would make a Costco meal-prep launch viable?', dek: 'An academic proposal testing how food-court demand changes a rollout decision.' },
 ];
+
+const requested = process.argv.slice(2);
+const selected = requested.length ? cards.filter(({ file }) => requested.includes(file)) : cards;
+if (requested.some((file) => !selected.some((card) => card.file === file))) {
+  throw new Error('Pass a known social preview filename without its .png extension.');
+}
 
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-for (const c of cards) {
+for (const c of selected) {
   await page.setContent(`<style>${css}</style><div><div class="e">${c.eyebrow}</div><h1 style="margin-top:28px">${c.title}</h1><p>${c.dek}</p></div><div class="f"><span>Tristen Campayne</span>${c.badge ? `<span class="b">${c.badge}</span>` : '<span>tcampayne.github.io</span>'}</div>`);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `public/og/${c.file}.png` });
@@ -35,7 +43,9 @@ const icon = async (size, path) => {
   await p.evaluate(() => document.fonts.ready);
   await p.screenshot({ path });
 };
-await icon(180, 'public/apple-touch-icon.png');
-await icon(32, 'scripts/.favicon-32.png');
+if (!requested.length) {
+  await icon(180, 'public/apple-touch-icon.png');
+  await icon(32, 'scripts/.favicon-32.png');
+}
 await browser.close();
-console.log('og + icons written');
+console.log(requested.length ? 'Selected social previews written' : 'Social previews and icons written');

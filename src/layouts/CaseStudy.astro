@@ -3,7 +3,7 @@ import Base from './Base.astro';
 import Badge, { type Provenance } from '../components/Badge.astro';
 import KeyFacts from '../components/KeyFacts.astro';
 import EvidenceLinks from '../components/EvidenceLinks.astro';
-import { published } from '../data/projects';
+import { featured, projects } from '../data/projects';
 
 interface Props {
   slug: string;
@@ -15,10 +15,10 @@ interface Props {
   description: string;
 }
 const { slug, title, dek, provenance, facts, links, description } = Astro.props;
-const i = published.findIndex((p) => p.slug === slug);
-const name = published[i]?.name;
-const prev = i > 0 ? published[i - 1] : undefined;
-const next = i >= 0 && i < published.length - 1 ? published[i + 1] : undefined;
+const name = projects.find((p) => p.slug === slug)?.name;
+const i = featured.findIndex((p) => p.slug === slug);
+const prev = i > 0 ? featured[i - 1] : undefined;
+const next = i >= 0 ? featured[i + 1] : undefined;
 ---
 <Base title={title} description={description} ogImage={`/og/${slug}.png`} type="article">
   <article class="container case">

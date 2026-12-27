@@ -13,7 +13,7 @@ export default defineConfig({
   retries: 1, // local Chrome occasionally takes >30s on first launch; retries are reported as 'flaky'
   reporter: [['list']],
   use: { baseURL, channel },
-  webServer: process.env.BASE_URL ? undefined : { command: 'npm run preview -- --port 4321', url: 'http://localhost:4321', reuseExistingServer: !process.env.CI, timeout: 60_000 },
+  webServer: process.env.BASE_URL ? undefined : { command: 'npm run preview -- --port 4321 --ignore-lock', url: 'http://localhost:4321', reuseExistingServer: !process.env.CI, timeout: 60_000 },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], channel, viewport: { width: 390, height: 844 } } },

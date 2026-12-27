@@ -148,3 +148,13 @@ test('Copilot: "fills only what it can verify" is scoped to the configuration sh
   await page.goto('/projects/application-copilot/');
   await expect(page.locator('main')).toContainText('In the evidence-grounded configuration shown on this page, the copilot fills only what it can verify');
 });
+
+test('FP&A screenshots are shown whole (dashboard aspect ratio, not a cropped strip)', async ({ page }) => {
+  await page.goto('/projects/fpa-dashboard/');
+  for (const img of await page.locator('figure.shot img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    const ratio = await img.evaluate((el: HTMLImageElement) => el.naturalWidth / el.naturalHeight);
+    expect(ratio).toBeGreaterThan(1.4);
+    expect(ratio).toBeLessThan(1.8);
+  }
+});

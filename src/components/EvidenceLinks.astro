@@ -14,8 +14,9 @@ const { links } = Astro.props;
   ))}
 </ul>
 <style>
-  .evidence { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+  .evidence { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-1); }
   .evidence li + li { margin-top: 0; }
-  .evidence a { font-weight: 500; }
-  .note { display: block; color: var(--text-subtle); font-size: var(--fs-small); }
+  .evidence a { display: block; padding: 7px 8px; margin-inline: -8px; border-radius: var(--r-sm); line-height: 1.45; font-weight: 550; text-decoration-color: rgb(138 180 255 / .42); transition: background-color var(--dur-2) var(--ease); }
+  .evidence a:is(:hover, :focus-visible) { background: rgb(138 180 255 / .09); text-decoration-color: currentColor; }
+  .note { display: block; color: var(--text-muted); font-size: var(--fs-small); }
 </style>

@@ -14,13 +14,15 @@ const isHome = Astro.url.pathname === '/';
   </nav>
 </header>
 <style>
-  .site-nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid rgb(166 176 195 / .14); }
-  .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 56px; gap: var(--s-4); }
-  .wordmark { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.01em; color: var(--text); text-decoration: none; white-space: nowrap; }
-  .dot { color: var(--accent); }
+  .site-nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: saturate(1.4) blur(20px); border-bottom: 1px solid rgb(166 176 195 / .14); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: var(--s-4); }
+  .wordmark { font-weight: 700; font-size: 1.3rem; letter-spacing: -0.045em; color: var(--text); text-decoration: none; white-space: nowrap; }
+  .dot { color: var(--gain); text-shadow: 0 0 12px #ffb58288; }
   ul { display: flex; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
   li + li { margin-top: 0; }
-  ul a { color: var(--text-muted); text-decoration: none; font-size: 0.9375rem; padding-block: var(--s-3); display: inline-block; }
+  ul a { position: relative; transition: color .2s; color: var(--text-muted); text-decoration: none; font-size: 0.9375rem; padding-block: var(--s-3); display: inline-block; }
+  ul a::after { content: ''; position: absolute; inset: auto 0 7px; height: 1px; background: linear-gradient(90deg, var(--accent), #c3afff); transform: scaleX(0); transition: transform .2s var(--ease); }
+  ul a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
   ul a:hover { color: var(--text); }
   @media (max-width: 640px) { .hide-sm { display: none; } ul { gap: var(--s-4); } }
 </style>

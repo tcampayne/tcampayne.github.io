@@ -20,12 +20,14 @@ const h = (f: number) => (Math.abs(f) / SCALE) * 100;
   <p class="small muted note">Runs the team’s model in your browser with every other assumption held at the base case. Projections for a class project, not Costco data.</p>
 </section>
 <script>
+  import { paintRange } from '../lib/range';
   import { cashFlows, millions, npv } from '../lib/costcoModel';
   const root = document.querySelector<HTMLElement>('.sim')!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const p = $<HTMLInputElement>('[data-p]'), m = $<HTMLInputElement>('[data-m]');
   const cols = [...root.querySelectorAll<HTMLElement>('.col')];
   function render() {
+    paintRange(p); paintRange(m);
     const flows = cashFlows(Number(p.value), Number(m.value)), value = npv(flows);
     const says = value >= 0 ? 'It clears the 20% hurdle.' : 'It misses the 20% hurdle.';
     root.classList.toggle('miss', value < 0);

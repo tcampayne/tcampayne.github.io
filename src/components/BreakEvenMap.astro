@@ -19,7 +19,7 @@ const biggest = net(0, L_MAX);
 const diagonals: string[] = Array(COLS + ROWS - 1).fill('');
 for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
   const n = net(((c + 0.5) / COLS) * D_MAX, (1 - (r + 0.5) / ROWS) * L_MAX);
-  const radius = 0.8 + 6.4 * Math.sqrt(Math.abs(n) / biggest);
+  const radius = 0.9 + 4.6 * Math.sqrt(Math.abs(n) / biggest);
   diagonals[c + ROWS - 1 - r] += `<circle cx="${(c + 0.5) * CELL}" cy="${(r + 0.5) * CELL}" r="${radius.toFixed(1)}" class="${n > 0 ? 'gain' : 'loss'}"/>`;
 }
 const field = diagonals.map((dots, i) => `<g style="animation-delay:${i * 16}ms">${dots}</g>`).join('');
@@ -44,28 +44,31 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
     </div>
     <div class="plot" style={start} data-plot>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><g class="field" set:html={field} /><path d={curve} class="even" /></svg>
-      <span class="zone pays">Above break-even</span>
-      <span class="zone loses">Below break-even</span>
       <span class="ci" style={`left:50%;top:${top((p.ciHigh / base) * 100)}%;height:${((p.ciHigh - p.ciLow) / base) * 100 / L_MAX * 100}%`}></span>
       <span class="study" style={`left:50%;top:${top(studyLift)}%`}></span>
-      <span class="study-l" style={`left:50%;top:${top(studyLift)}%`}>Study estimate</span>
       <span class="hair v"></span><span class="hair h"></span>
       <span class="point"></span>
     </div>
     <div class="axis axis-x"><span>0%</span><span class="axis-title">Discount</span><span>{D_MAX}%</span></div>
   </div>
 
+  <div class="legend" aria-hidden="true">
+    <span class="pays">Above break-even</span>
+    <span class="loses">Below break-even</span>
+    <span class="reference">Study estimate</span>
+  </div>
   <div class="controls">
     <label><span>Discount <b data-dout>10%</b></span>
       <input type="range" min="0" max={D_MAX} step="0.5" value="10" data-d autocomplete="off" /></label>
     <label><span>Sales lift <b data-lout>8.2%</b></span>
       <input type="range" min="0" max={L_MAX} step="0.1" value="8.2" data-l autocomplete="off" /></label>
   </div>
-  <p class="need"><span data-need>A 10% discount needs an 11.1% lift to break even.</span> <button type="button" data-reset hidden>Back to my result</button></p>
-  <p class="note">The study simulated a 10% discount on public Instacart orders with modeled prices. Other points use the same ${base} baseline per user. Net revenue here excludes costs beyond the discount.{!inStudy && <> <a href="/projects/promotion-incrementality/">Read the study</a></>}</p>
+  <p class="need"><span data-need>A 10% discount needs a lift of 11.1% to break even.</span> <button type="button" data-reset hidden>Back to my result</button></p>
+  <p class="note">The study simulated a 10% discount on public Instacart orders with modeled prices. All scenarios use a ${base} baseline per user. Net revenue excludes costs beyond the discount.{!inStudy && <> <a href="/projects/promotion-incrementality/">Read the study</a></>}</p>
 </section>
 
 <script>
+  import { paintRange } from '../lib/range';
   const root = document.querySelector<HTMLElement>('.map')!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const base = Number(root.dataset.base), study = Number(root.dataset.study);
@@ -73,7 +76,13 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
   const D = Number(d.max), L = Number(l.max);
   const pct = (v: number) => `${Number(v.toFixed(1))}%`;
 
+  const amount = $('[data-net]');
+  const point = $('.point');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let feedback: Animation | undefined;
+  let ripple: Animation | undefined;
   function render() {
+    paintRange(d); paintRange(l);
     const disc = Number(d.value);
     // 8.2% is the study's estimate rounded for display; use the unrounded value so the published net is exact.
     const lift = l.value === '8.2' ? study : Number(l.value);
@@ -81,7 +90,15 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
     const money = `${net < 0 ? '−' : net > 0 ? '+' : ''}$${Math.abs(net).toFixed(2)}`;
     const word = net > 0 ? 'so it pays for itself' : net < 0 ? 'so it loses money' : 'so it breaks even';
     root.classList.toggle('gaining', net > 0);
-    $('[data-net]').textContent = money;
+    // Update the exact amount immediately. Never interpolate fictional dollar values.
+    if (amount.textContent !== money) {
+      amount.textContent = money;
+      if (!reduced.matches && feedback?.playState !== 'running') {
+        feedback = amount.animate([{ transform: 'translateY(2px)', opacity: .85 }, { transform: 'none', opacity: 1 }], 160);
+        ripple = point.animate([{ outlineOffset: '0px', outlineColor: '#ffffff88' },
+          { outlineOffset: '9px', outlineColor: 'transparent' }], 320);
+      }
+    }
     $('[data-dout]').textContent = pct(disc);
     $('[data-lout]').textContent = pct(Number(l.value));
     const need = pct((disc / (100 - disc)) * 100);
@@ -93,6 +110,7 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
     window.dispatchEvent(new CustomEvent('warmth', { detail: Math.max(-1, Math.min(1, net / 25)) }));
     $('[data-reset]').hidden = d.value === '10' && l.value === '8.2';
   }
+  reduced.addEventListener('change', () => { feedback?.cancel(); ripple?.cancel(); });
   function move(e: PointerEvent) {
     const r = plot.getBoundingClientRect();
     d.value = String(((e.clientX - r.left) / r.width) * D);
@@ -107,16 +125,18 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
 </script>
 
 <style>
-  .map { position: relative; min-width: 0; padding: clamp(16px, 2.2vw, 28px); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--r-lg); background: rgb(11 13 30 / .88); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .08); }
+  .map { position: relative; min-width: 0; padding: clamp(16px, 2.2vw, 28px); border: 1px solid var(--rim); border-radius: var(--r-lg); background: var(--glass); box-shadow: var(--depth); container-type: inline-size; --result: #b5adff; }
   /* Light behind the window; it turns warm with the result. */
   .map::before, .map::after { content: ''; position: absolute; z-index: -1; inset: -14px 4% -18px; border-radius: 40px; filter: blur(38px); background: linear-gradient(115deg, #3D6BFF, #7A4DFF 45%, #C065FF 75%, #FF9E7A); opacity: .6; transition: opacity 900ms ease; }
   .map::after { background: linear-gradient(115deg, #FF7A59, #FFB37A 55%, #FF6FA5); opacity: 0; }
+  .map.gaining { --result: var(--gain); }
   .map.gaining::before { opacity: .15; } .map.gaining::after { opacity: .6; }
   .map-head { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; justify-content: space-between; }
   h2, h3 { margin: 0 !important; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
   .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: var(--s-2) 0 var(--s-4); font-size: var(--fs-small); }
   .verdict strong { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; transition: color 400ms; font-variant-numeric: tabular-nums; }
-  .gaining .verdict strong { color: var(--gain); }
+  .verdict strong { color: var(--result); }
+  .verdict span { color: var(--soft); }
   .plot-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); }
   .axis { color: var(--text-muted); font-size: 0.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
   .axis-title { color: var(--text); font-weight: 600; }
@@ -129,28 +149,36 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
   .plot:active { cursor: grabbing; }
   .plot > * { pointer-events: none; }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .field :global(.gain) { fill: var(--gain); }
-  .field :global(.loss) { fill: #8C8CF5; opacity: .72; }
+  .field :global(.gain) { fill: #ffc49b; }
+  .field :global(.loss) { fill: #a49afc; opacity: .88; }
   .field :global(g) { animation: dot-in 420ms var(--ease) backwards; }
   @keyframes dot-in { from { opacity: 0; } }
-  .even { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .even { fill: none; stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 0 3px #ddd4ff99); vector-effect: non-scaling-stroke; }
   .plot span { position: absolute; }
-  .zone, .study-l { font-size: clamp(0.6875rem, 1.2vw, 0.8125rem); font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 99px; white-space: nowrap; }
-  .zone.pays { left: 8%; top: 10%; background: var(--gain); color: var(--bg); }
-  .zone.loses { right: 3%; top: 46%; background: #34307A; color: var(--text); }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 16px 0; color: var(--soft); font-size: .75rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; }
+  .pays::before { background: var(--gain); }
+  .loses::before { background: #a49afc; }
+  .reference::before { border: 2px solid white; }
   .ci { width: 2px; margin-left: -1px; background: #fff; }
   .study { width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--bg); border: 3px solid #fff; }
-  .study-l { z-index: 1; margin: 16px 0 0; transform: translateX(-50%); background: #fff; color: var(--bg); }
-  .hair { background: rgb(255 255 255 / .55); }
+  .hair { background: rgb(255 255 255 / .45); }
   .hair.v { left: var(--px); top: var(--py); bottom: 0; width: 1px; }
   .hair.h { top: var(--py); left: 0; width: var(--px); height: 1px; }
-  .point { z-index: 2; left: var(--px); top: var(--py); width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid #fff; background: rgb(255 255 255 / .18); transition: background-color 400ms; box-shadow: 0 0 0 1px rgb(10 15 30 / .5), 0 4px 14px rgb(10 15 30 / .4); }
-  .gaining .point { background: var(--gain); }
-  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); margin-top: var(--s-4); }
+  .point { position: absolute; left: var(--px); top: var(--py); width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2px solid white; outline: 1px solid transparent; background: var(--result); box-shadow: 0 0 0 4px #10132899, 0 0 18px var(--result); }
+  .study, .ci { z-index: 1; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); border-top: 1px solid var(--rim); padding-top: 14px; }
+  label:last-child { --track: var(--gain); }
+  @container (max-width: 350px) {
+    .controls { grid-template-columns: 1fr; gap: 2px; }
+    .legend { gap: 4px 10px; font-size: .6875rem; }
+  }
   label > span { display: flex; justify-content: space-between; font-size: var(--fs-small); }
   label b { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .need { min-height: 28px; margin: var(--s-2) 0 var(--s-2); font-size: var(--fs-small); font-weight: 600; }
-  button { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; margin-left: var(--s-2); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  .need { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin: 0 0 12px; font-size: var(--fs-small); font-weight: 600; }
+  button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; white-space: nowrap; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  .need span { flex: 1 1 32ch; }
   .note { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); }
   .note a { color: var(--text); }
 </style>

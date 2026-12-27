@@ -1,58 +1,77 @@
 ---
 import BarComparison from '../../components/BarComparison.astro';
+import CostcoSimulator from '../../components/CostcoSimulator.astro';
+import DriverSwings from '../../components/DriverSwings.astro';
+import { costcoSensitivity as sensitivity, formatMillions, repo } from '../../data/costco';
 import { projects } from '../../data/projects';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 
 const project = projects.find(({ slug }) => slug === 'costco-meal-prep')!;
-const sensitivity = [
-  { label: '35 food-court items per warehouse per day', value: 32.034559 },
-  { label: '35 food-court items per warehouse per week', value: -71.576869 },
-];
-const formatMillions = (value: number) => `${value < 0 ? '−' : '+'}$${Math.abs(value).toFixed(2)}M`;
 ---
 <CaseStudy
   slug={project.slug}
   title={project.title}
   dek="An independent UCF team proposal for single meals at the food court and prepared five-packs in the warehouse."
-  description="A UCF strategy project on a proposed Costco meal-prep launch, using a seven-year cash flow model to test how food-court demand changes project viability."
+  description="A UCF strategy project on a proposed Costco meal-prep launch, using a seven-year cash flow model to find which sales assumptions decide whether it pays off."
   provenance={project.provenance}
   facts={[
     { term: 'My role', detail: 'I worked across competitive analysis, pricing, rollout planning and financial scenarios.' },
     { term: 'Concept', detail: '$8.99 single meals and $24.99 prepared five-packs.' },
     { term: 'Model', detail: 'Seven years of cash flows, a $150M case budget and a 20% decision hurdle.' },
-    { term: 'Decision', detail: 'Validate food-court volume at a small group of warehouses before expanding.' },
+    { term: 'Decision', detail: 'Pilot a few warehouses before expanding. Measure multipack sales first, then food-court volume.' },
   ]}
   links={[
+    { label: 'Model code and tests', href: repo },
+    { label: 'Try the model', href: '#simulator' },
     { label: 'See the demand sensitivity', href: '#sensitivity' },
     { label: 'Read the model notes', href: '#model-notes' },
   ]}
 >
   <Fragment slot="summary">
-    <p>We proposed a meal-prep line that could use Costco’s existing food courts and warehouse operations. I helped develop the concept and assess its rollout costs. The model cleared the return hurdle in the base case, and a change to the assumed frequency of food-court sales reversed the decision.</p>
+    <p>We proposed a meal-prep line that could use Costco’s existing food courts and warehouse operations. I helped develop the concept and assess its rollout costs. The base case clears a 20% return hurdle, but with little room: <strong>if multipacks sell 7% below plan, the return is gone</strong>.</p>
   </Fragment>
 
   <Fragment slot="lead">
-    <div id="sensitivity">
-      <BarComparison
-        title="Food-court volume changes the investment decision"
-        rows={sensitivity}
-        min={-80}
-        max={80}
-        formatValue={formatMillions}
-      >
-        <p>Projected net present value at a 20% discount rate. The two cases hold other workbook assumptions fixed.</p>
-      </BarComparison>
-    </div>
+    <div id="simulator"><CostcoSimulator /></div>
   </Fragment>
 
   <h2 id="concept">Why two formats?</h2>
   <p>Single meals would serve members looking for lunch during a warehouse visit. Five-packs would serve members planning meals for the week. We modeled the channels separately because each has different prices, sales volumes and food costs.</p>
 
+  <h2 id="risk">Where the plan breaks</h2>
+  <p>After the class project, I rebuilt the team’s workbook in Python using AI coding tools. Tests confirm it matches the original results. Then each assumption moves on its own, from its worst case to its best.</p>
+  <DriverSwings />
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Break-even sales volumes">
+    <table>
+      <thead><tr><th scope="col">Sales per warehouse</th><th scope="col" class="num">Base case</th><th scope="col" class="num">Break-even</th><th scope="col" class="num">Room for error</th></tr></thead>
+      <tbody>
+        <tr><td>Multipacks, per product per week</td><td class="num">40</td><td class="num">37.4</td><td class="num">7%</td></tr>
+        <tr><td>Food-court meals, per day</td><td class="num">35</td><td class="num">25.7</td><td class="num">27%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
   <h2 id="model-notes">What the model assumes</h2>
-  <p>The base case uses 35 food-court items sold per warehouse <strong>per day</strong> and projects a 24.8% internal rate of return. The presentation described this input as weekly. Re-running the model at 35 items per week brings the projected net present value to {formatMillions(sensitivity[1].value)}.</p>
+  <p>The base case uses 35 food-court items sold per warehouse <strong>per day</strong> and projects a 24.8% internal rate of return. The presentation described this input as weekly, a mismatch that surfaced when the model was checked. Re-running the model at 35 items per week brings the projected net present value to {formatMillions(sensitivity[1].value)}.</p>
+  <div id="sensitivity">
+    <BarComparison
+      title="Food-court volume changes the investment decision"
+      rows={sensitivity}
+      min={-80}
+      max={80}
+      formatValue={formatMillions}
+    >
+      <p>Projected net present value at a 20% discount rate. The two cases hold other workbook assumptions fixed.</p>
+    </BarComparison>
+  </div>
+
   <p>The model accounts for staffing, equipment and existing sales displaced by the new line. Its scenario selector changes price, sales volume and costs while holding annual volume growth at 12.5%. The projections depend on those assumptions and on the modeled warehouse rollout.</p>
 
   <h2 id="pilot">What I’d test first</h2>
-  <p>I’d start with a few warehouses and measure food-court units per location per day. I’d also track five-pack sell-through, waste, labor hours and substitution from existing items. Those measures would give the expansion model inputs grounded in actual store operations.</p>
+  <p>I’d start with a few warehouses and measure weekly multipack sales first, because that number has the least room for error. Next I’d measure food-court meals per day, then waste, labor hours and how much the new line replaces existing sales. Those measures would ground the expansion decision in actual store operations.</p>
   <p class="small muted">Model source: UCF team strategic analysis report, presentation and capital budgeting workbook for Kirkland Performance Prep.</p>
 </CaseStudy>
+
+<style>
+  #sensitivity { margin-block: var(--s-5); }
+</style>

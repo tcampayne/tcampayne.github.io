@@ -56,7 +56,7 @@ export const projects: Project[] = [
     title: 'How should UCF design a semester laptop loan?',
     eyebrow: 'Product discovery & pricing',
     summary:
-      'Our UCF team used focus groups and 84 conjoint responses to recommend a semester-long laptop loan included in tuition.',
+      'Our UCF team used focus groups and 84 conjoint responses to recommend a semester-long laptop loan included in tuition. Price and loan length drove 57% of the choice.',
     provenance: ['group'],
     tools: ['Focus groups', 'Choice-based conjoint', 'Sawtooth Discover'],
     publish: true,
@@ -67,9 +67,9 @@ export const projects: Project[] = [
     title: 'What would make a Costco meal-prep launch viable?',
     eyebrow: 'Product strategy & financial modeling',
     summary:
-      'A UCF team proposal for two meal-prep formats. The financial model shows how food-court demand changes the rollout decision.',
+      'A UCF team launch proposal with a seven-year cash flow model. The base case clears its return hurdle, but selling 7% fewer multipacks erases the return.',
     provenance: ['group', 'projected'],
-    tools: ['Excel', 'Competitive analysis', 'Discounted cash flow'],
+    tools: ['Python', 'Excel', 'Competitive analysis', 'Discounted cash flow'],
     publish: true,
     featured: false,
   },

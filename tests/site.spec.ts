@@ -151,7 +151,9 @@ test('LibTech follows the featured work and Costco is reachable as additional wo
     'AI Application Copilot',
     'FP&A Profitability Dashboard',
     'LibTech Semester Access',
+    'Costco Meal Prep Strategy',
   ]);
+  await expect(page.locator('.more-work article')).toHaveCount(1);
   const costco = page.getByRole('link', { name: /Costco Meal Prep Strategy/ });
   await expect(costco).toHaveCount(1);
   await costco.click();
@@ -160,6 +162,70 @@ test('LibTech follows the featured work and Costco is reachable as additional wo
   await page.getByRole('link', { name: 'All work' }).click();
   await page.getByRole('link', { name: 'LibTech Semester Access' }).click();
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /FP&A Profitability Dashboard/ })).toBeVisible();
+});
+
+test('break-even map starts at the published result and responds to keyboard, drag and reset', async ({ page }) => {
+  await page.goto('/');
+  const map = page.getByRole('region', { name: 'Would this discount pay for itself?' });
+  const net = map.locator('[data-net]');
+  await expect(net).toHaveText('−$9.29');
+  await expect(map).toContainText('needs a lift of 11.1%');
+  await expect(map).toContainText('I tested 10% off only');
+  await expect(map).toContainText('not profit');
+
+  const discount = map.getByRole('slider', { name: /Discount/ });
+  await discount.focus();
+  await page.keyboard.press('Home');
+  await expect(net).toHaveText('+$28.50');
+  await expect(discount).toHaveAttribute('aria-valuetext', /pays for itself/);
+  await map.getByRole('button', { name: 'Back to my result' }).click();
+  await expect(net).toHaveText('−$9.29');
+
+  const plot = map.locator('[data-plot]');
+  await plot.scrollIntoViewIfNeeded();
+  const box = (await plot.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.2, { steps: 4 });
+  await page.mouse.up();
+  // 5% off with a 20% lift: 349.37 * (0.20 - 0.05 * 1.20) = +$48.91
+  await expect(map.locator('[data-dout]')).toHaveText('5%');
+  await expect(net).toContainText('+$4');
+});
+
+test('background motion can be paused and stays still under reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const toggle = page.locator('[data-motion]');
+  await expect(toggle).toHaveAccessibleName('Pause background motion');
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName('Play background motion');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(toggle).toBeHidden();
+});
+
+test('Costco simulator reproduces the workbook and finds the thin margin', async ({ page }) => {
+  await page.goto('/projects/costco-meal-prep/');
+  const sim = page.getByRole('region', { name: 'Would you fund this launch?' });
+  const npv = sim.locator('[data-npv]');
+  await expect(npv).toHaveText('+$32.03M');
+  await sim.getByRole('button', { name: 'Sell 3 fewer multipacks' }).click();
+  await expect(npv).toHaveText(/^−/);
+  await expect(sim).toContainText('misses the 20% hurdle');
+  await sim.getByRole('button', { name: 'Our base case' }).click();
+  await sim.getByRole('slider', { name: /Food-court/ }).fill('25'); // worst-case food-court volume, as in model.py
+  await expect(npv).toHaveText('−$2.49M');
+});
+
+test('LibTech builder scores the two designs from published utilities', async ({ page }) => {
+  await page.goto('/projects/libtech-conjoint/');
+  const b = page.getByRole('region', { name: 'Design your own laptop loan' });
+  await expect(b.locator('[data-score]')).toHaveText('+47.1');
+  await expect(b).toContainText('This is our original concept');
+  await b.getByRole('button', { name: 'What we recommended' }).click();
+  await expect(b.locator('[data-score]')).toHaveText('+151.2');
+  await expect(b).toContainText('This is what we recommended');
+  await b.getByRole('radio', { name: '$20 per week' }).check();
+  await expect(b).toContainText('Your design');
 });
 
 test('new case studies link to accessible evidence and serve their social previews', async ({ page, request }) => {

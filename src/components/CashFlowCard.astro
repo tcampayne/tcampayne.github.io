@@ -1,0 +1,22 @@
+---
+import { base, cashFlows } from '../lib/costcoModel';
+// Card visual: projected base-case cash flow by year.
+const flows = cashFlows(base.packs, base.meals).map((f) => f / 1e6);
+const y = (v: number) => 190 - v * 0.92;
+---
+<svg viewBox="0 0 640 360">
+  <text x="20" y="26" class="s">Projected cash flow, $M</text>
+  {flows.map((f, i) => (
+    <g>
+      <rect x={28 + i * 75} width="54" y={Math.min(y(f), 190)} height={Math.max(2, Math.abs(y(f) - 190))} rx="6" class={f < 0 ? 'neg' : 'pos'} />
+      <text x={55 + i * 75} y={f < 0 ? y(f) - 12 : y(f) - 10} text-anchor="middle" class={i === 0 ? 'v in' : 'v'}>{f < 0 ? (i ? '' : '−143') : f.toFixed(0)}</text>
+    </g>
+  ))}
+  <line x1="20" x2="620" y1="190" y2="190" class="axis" />
+  <text x="55" y="350" text-anchor="middle" class="s">Launch</text><text x="580" y="222" text-anchor="middle" class="s">Year 7</text>
+</svg>
+<style>
+  svg { font-family: var(--font-sans); } .axis { stroke: var(--border-strong); }
+  .pos { fill: #8FE3C4; } .neg { fill: var(--neg); }
+  .v { fill: var(--text); font-size: 21px; font-weight: 600; } .v.in { fill: var(--bg); } .s { fill: var(--text-muted); font-size: 20px; }
+</style>

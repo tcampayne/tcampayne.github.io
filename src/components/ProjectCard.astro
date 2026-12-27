@@ -1,11 +1,11 @@
 ---
 import Badge from './Badge.astro';
 import type { Project } from '../data/projects';
-interface Props { project: Project; wide?: boolean; }
-const { project: p, wide = false } = Astro.props;
+interface Props { project: Project; wide?: boolean; flip?: boolean; tall?: boolean; }
+const { project: p, wide = false, flip = false, tall = false } = Astro.props;
 ---
-<article class:list={['card', { wide }]}>
-  <div class="visual" aria-hidden="true"><slot /></div>
+<article class:list={['card', { wide, flip, tall }]}>
+  <div class={`visual art-${p.slug}`} aria-hidden="true"><div class="frame"><slot /></div></div>
   <div class="body">
     <h3><a href={`/projects/${p.slug}/`} class="stretched">{p.name}</a></h3>
     <p class="sub">{p.eyebrow}</p>
@@ -14,24 +14,50 @@ const { project: p, wide = false } = Astro.props;
   </div>
 </article>
 <style>
-  .card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); overflow: hidden; transition: border-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
+  .card { position: relative; display: flex; flex-direction: column; border: 1px solid rgb(166 176 195 / .16); border-radius: var(--r-lg); background: color-mix(in srgb, var(--surface) 82%, transparent); overflow: hidden; transition: border-color var(--dur-1) var(--ease), transform var(--dur-2) var(--ease), box-shadow var(--dur-2) var(--ease); }
   .card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: var(--shadow-2); }
   .card:focus-within { border-color: var(--accent); }
-  .visual { aspect-ratio: 16 / 10; background: var(--surface-2); border-bottom: 1px solid var(--border); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; padding: var(--s-5); }
+  .visual { aspect-ratio: 16 / 10; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; padding: var(--s-5); }
   .visual :global(svg) { width: 100%; height: 100%; }
   .visual :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: var(--r-sm); }
   .body { padding: var(--s-5) var(--s-5) var(--s-6); display: flex; flex-direction: column; flex: 1; }
   h3 { font-size: 1.25rem; letter-spacing: -0.01em; }
   .stretched { color: var(--text); text-decoration: none; }
-  .stretched::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-md); }
+  .stretched::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
   .stretched:focus-visible { outline: none; }
   .stretched:focus-visible::after { outline: 2px solid var(--accent); outline-offset: -3px; }
   .sub { color: var(--text-muted); margin: var(--s-1) 0 var(--s-4); }
   .summary { color: var(--text-muted); font-size: 0.9375rem; margin-bottom: var(--s-5); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: auto; }
-  @media (min-width: 1024px) {
+  .tall .visual { aspect-ratio: auto; }
+  /* Each project floats as a window on its own light. */
+  .frame { width: 100%; height: 100%; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: clamp(12px, 1.8vw, 24px); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--r-md); background: rgb(11 13 30 / .9); box-shadow: 0 24px 50px -20px rgb(5 6 20 / .75); transition: transform 500ms var(--ease); }
+  .card:hover .frame { transform: translateY(-4px) scale(1.012); }
+  .art-promotion-incrementality { background: radial-gradient(80% 90% at 90% 0%, #6EA8FF, transparent 70%), radial-gradient(90% 100% at 0% 100%, #6B3BFF, transparent 70%), #2B3FBF; }
+  .art-application-copilot { background: radial-gradient(90% 80% at 0% 0%, #FF8FB8, transparent 65%), radial-gradient(90% 100% at 100% 100%, #5A35E8, transparent 70%), #9A4DE0; }
+  .art-fpa-dashboard { background: radial-gradient(80% 90% at 100% 0%, #B8F3E2, transparent 70%), radial-gradient(90% 90% at 0% 100%, #A9B8FF, transparent 70%), #D5E6FF; }
+  .art-libtech-conjoint { background: radial-gradient(80% 90% at 0% 0%, #FFD3A1, transparent 65%), radial-gradient(90% 100% at 100% 100%, #C23F9E, transparent 70%), #F0826B; }
+  .art-costco-meal-prep { background: radial-gradient(80% 90% at 100% 0%, #A9F0D4, transparent 65%), radial-gradient(90% 100% at 0% 100%, #2F56D9, transparent 70%), #2F9C93; }
+  .art-fpa-dashboard .frame { padding: 0; border: 0; background: none; box-shadow: none; }
+  @media (min-width: 768px) {
+    .card:not(.wide) .visual { aspect-ratio: auto; height: 320px; }
     .wide { flex-direction: row; grid-column: 1 / -1; }
-    .wide .visual { flex: 1.15; border-bottom: 0; border-right: 1px solid var(--border); aspect-ratio: auto; min-height: 320px; }
-    .wide .body { flex: 1; justify-content: center; padding: var(--s-7); }
+    .wide.flip { flex-direction: row-reverse; }
+    .wide .visual { flex: 1.4; border-bottom: 0; aspect-ratio: auto; min-height: 340px; }
+    .wide .body { flex: 1; justify-content: center; padding: var(--s-6); }
+    .wide .meta { margin-top: 0; }
   }
+  @media (min-width: 1024px) {
+    .card:not(.wide) .visual { height: 352px; }
+    .wide .visual { min-height: 400px; padding: var(--s-6); }
+    .wide .body { padding: var(--s-7); }
+    .wide h3 { font-size: 1.75rem; line-height: 1.15; }
+  }
+  /* Charts draw in as they enter the viewport, where the browser supports it. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .visual :global(svg) { animation: draw linear both; animation-timeline: view(); animation-range: entry 30% cover 42%; }
+    }
+  }
+  @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 </style>

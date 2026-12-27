@@ -1,0 +1,72 @@
+---
+import { attributes } from '../data/libtech';
+const total = (key: 'original' | 'recommended') => attributes.reduce((sum, a) => sum + a.levels[a[key]][1], 0);
+const min = attributes.reduce((sum, a) => sum + Math.min(...a.levels.map((l) => l[1])), 0);
+const max = attributes.reduce((sum, a) => sum + Math.max(...a.levels.map((l) => l[1])), 0);
+const at = (v: number) => ((v - min) / (max - min)) * 100;
+const original = total('original'), recommended = total('recommended');
+---
+<section class="lab lab-warm builder" aria-labelledby="builder-h" data-min={min} data-max={max}>
+  <h3 id="builder-h">Design your own laptop loan</h3>
+  <p class="small muted">Pick a level for each feature and see how students in the study would have scored it.</p>
+  <div class="options">
+    {attributes.map((a, i) => (
+      <fieldset>
+        <legend>{a.name}</legend>
+        <div class="pills">
+          {a.levels.map(([label, value], j) => (
+            <label><input type="radio" name={`a${i}`} value={value} checked={j === a.original} data-original={String(j === a.original)} data-recommended={String(j === a.recommended)} autocomplete="off" /><span>{label}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+  </div>
+  <p class="result"><strong data-score>{`+${original.toFixed(1)}`}</strong> <span data-says>appeal score. This is our original concept.</span></p>
+  <div class="scale" aria-hidden="true" style={`--at:${at(original)}%`}>
+    <span class="fill"></span><span class="tick" style={`left:${at(original)}%`}><i>Original</i></span><span class="tick" style={`left:${at(recommended)}%`}><i>Recommended</i></span>
+  </div>
+  <div class="actions"><button type="button" class="btn btn-secondary" data-set="original">Our original concept</button><button type="button" class="btn btn-secondary" data-set="recommended">What we recommended</button></div>
+  <p class="small muted note">The score adds up average part-worth utilities from 84 responses. It ranks designs against each other; it isn’t a share of students or a forecast.</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.builder')!;
+  const min = Number(root.dataset.min), max = Number(root.dataset.max);
+  const inputs = [...root.querySelectorAll<HTMLInputElement>('input')];
+  const groups = [...new Set(inputs.map((i) => i.name))].map((n) => inputs.filter((i) => i.name === n));
+  const all = groups.reduce<number[]>((sums, g) => sums.flatMap((s) => g.map((i) => s + Number(i.value))), [0]);
+  const is = (key: string) => inputs.filter((i) => i.checked).every((i) => i.dataset[key] === 'true');
+  function render() {
+    const score = inputs.filter((i) => i.checked).reduce((s, i) => s + Number(i.value), 0);
+    const beats = Math.floor((all.filter((s) => s < score - 1e-9).length / all.length) * 100);
+    root.querySelector('[data-score]')!.textContent = `${score < 0 ? '−' : '+'}${Math.abs(score).toFixed(1)}`;
+    root.querySelector('[data-says]')!.textContent = `appeal score. ${is('recommended') ? 'This is what we recommended' : is('original') ? 'This is our original concept' : 'Your design'}${is('recommended') || is('original') ? ', and it' : ''} beats ${beats}% of possible designs.`;
+    root.querySelector<HTMLElement>('.scale')!.style.setProperty('--at', `${((score - min) / (max - min)) * 100}%`);
+  }
+  inputs.forEach((i) => i.addEventListener('change', render));
+  root.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) => b.addEventListener('click', () => {
+    inputs.forEach((i) => { if (i.dataset[b.dataset.set!] === 'true') i.checked = true; });
+    render();
+  }));
+  render();
+</script>
+<style>
+  .options { display: grid; gap: var(--s-4) var(--s-5); margin-top: var(--s-4); }
+  @media (min-width: 640px) { .options { grid-template-columns: 1fr 1fr; } }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--s-2); font-size: var(--fs-small); font-weight: 600; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pills label { position: relative; cursor: pointer; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .pills span { display: block; padding: 6px 12px; border: 1px solid rgb(166 176 195 / .3); border-radius: 99px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); transition: background-color 150ms, color 150ms; }
+  label:hover span { color: var(--text); border-color: var(--border-strong); }
+  input:checked + span { background: var(--gain); border-color: var(--gain); color: var(--bg); font-weight: 600; }
+  input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .result { min-height: 3.4em; margin: var(--s-5) 0 var(--s-2); }
+  .result strong { font-size: 2.25rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; margin-right: var(--s-1); font-variant-numeric: tabular-nums; }
+  .scale { position: relative; height: 10px; margin-bottom: 40px; border-radius: 99px; background: rgb(166 176 195 / .16); }
+  .fill { position: absolute; inset: 0 auto 0 0; width: var(--at); border-radius: 99px; background: linear-gradient(90deg, #7A6BFF, var(--gain)); transition: width 350ms var(--ease); }
+  .tick { position: absolute; top: -4px; height: 18px; width: 2px; background: var(--text); }
+  .tick i { position: absolute; top: 22px; right: -2px; font-style: normal; font-size: 0.75rem; color: var(--text-muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+  .note { margin: var(--s-4) 0 0; }
+</style>

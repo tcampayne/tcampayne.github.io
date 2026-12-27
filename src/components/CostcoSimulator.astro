@@ -1,0 +1,62 @@
+---
+import { base, cashFlows, millions, npv } from '../lib/costcoModel';
+const flows = cashFlows(base.packs, base.meals);
+const SCALE = 260e6; // largest flow at the slider maximum is just under this
+const h = (f: number) => (Math.abs(f) / SCALE) * 100;
+---
+<section class="lab lab-mint sim" aria-labelledby="sim-h">
+  <h3 id="sim-h">Would you fund this launch?</h3>
+  <p class="result"><strong data-npv>{millions(npv(flows))}</strong> <span>projected net present value. <span data-says>It clears the 20% hurdle.</span></span></p>
+  <div class="flows" aria-hidden="true">
+    {flows.map((f, i) => (
+      <div class:list={['col', { neg: f < 0 }]}><span class="up"><i style={`height:${f > 0 ? h(f) : 0}%`}></i></span><span class="down"><i style={`height:${f < 0 ? h(f) / 0.6 : 0}%`}></i></span><b>{i ? `Yr ${i}` : 'Launch'}</b></div>
+    ))}
+  </div>
+  <div class="controls">
+    <label><span>Multipacks sold <b data-pout>40</b></span><input type="range" min="25" max="50" step="1" value="40" data-p autocomplete="off" /><small>per product, per warehouse, per week</small></label>
+    <label><span>Food-court meals sold <b data-mout>35</b></span><input type="range" min="0" max="60" step="1" value="35" data-m autocomplete="off" /><small>per warehouse, per day</small></label>
+  </div>
+  <div class="actions"><button type="button" class="btn btn-secondary" data-packs="40" data-meals="35">Our base case</button><button type="button" class="btn btn-secondary" data-packs="37" data-meals="35">Sell 3 fewer multipacks</button></div>
+  <p class="small muted note">Runs the team’s model in your browser with every other assumption held at the base case. Projections for a class project, not Costco data.</p>
+</section>
+<script>
+  import { cashFlows, millions, npv } from '../lib/costcoModel';
+  const root = document.querySelector<HTMLElement>('.sim')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const p = $<HTMLInputElement>('[data-p]'), m = $<HTMLInputElement>('[data-m]');
+  const cols = [...root.querySelectorAll<HTMLElement>('.col')];
+  function render() {
+    const flows = cashFlows(Number(p.value), Number(m.value)), value = npv(flows);
+    const says = value >= 0 ? 'It clears the 20% hurdle.' : 'It misses the 20% hurdle.';
+    root.classList.toggle('miss', value < 0);
+    $('[data-npv]').textContent = millions(value); $('[data-says]').textContent = says;
+    $('[data-pout]').textContent = p.value; $('[data-mout]').textContent = m.value;
+    p.setAttribute('aria-valuetext', `${p.value} multipacks, ${millions(value)}. ${says}`);
+    m.setAttribute('aria-valuetext', `${m.value} meals, ${millions(value)}. ${says}`);
+    flows.forEach((f, i) => {
+      const size = (Math.abs(f) / 260e6) * 100;
+      cols[i].querySelector<HTMLElement>('.up i')!.style.height = `${f > 0 ? size : 0}%`;
+      cols[i].querySelector<HTMLElement>('.down i')!.style.height = `${f < 0 ? Math.min(100, size / 0.6) : 0}%`;
+    });
+  }
+  p.addEventListener('input', render); m.addEventListener('input', render);
+  root.querySelectorAll<HTMLButtonElement>('[data-packs]').forEach((b) => b.addEventListener('click', () => { p.value = b.dataset.packs!; m.value = b.dataset.meals!; render(); }));
+  render();
+</script>
+<style>
+  .result { margin: var(--s-2) 0 var(--s-4); min-height: 3.4em; }
+  .result strong { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin-right: var(--s-1); color: #8FE3C4; font-variant-numeric: tabular-nums; }
+  .miss .result strong { color: var(--neg); }
+  .flows { display: grid; grid-template-columns: repeat(8, 1fr); gap: clamp(4px, 1.2vw, 12px); margin-bottom: var(--s-5); }
+  .col { display: grid; grid-template-rows: 120px 72px auto; }
+  .up { display: flex; align-items: flex-end; border-bottom: 1px solid rgb(166 176 195 / .4); }
+  .flows i { display: block; width: 100%; transition: height 250ms var(--ease); }
+  .up i { background: linear-gradient(#8FE3C4, #4FA98C); border-radius: 5px 5px 0 0; }
+  .down i { background: var(--neg); border-radius: 0 0 5px 5px; }
+  .col b { font-size: 0.75rem; font-weight: 500; color: var(--text-muted); text-align: center; white-space: nowrap; margin-top: 6px; }
+  .controls { display: grid; gap: var(--s-4) var(--s-5); }
+  @media (min-width: 640px) { .controls { grid-template-columns: 1fr 1fr; } }
+  .controls small { color: var(--text-muted); font-size: 0.8125rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+  .note { margin: var(--s-4) 0 0; }
+</style>

@@ -1,6 +1,8 @@
 ---
 import BarComparison from '../../components/BarComparison.astro';
-import { libtech } from '../../data/libtech';
+import LoanBuilder from '../../components/LoanBuilder.astro';
+import ShareShift from '../../components/ShareShift.astro';
+import { libtech, repo } from '../../data/libtech';
 import { projects } from '../../data/projects';
 import CaseStudy from '../../layouts/CaseStudy.astro';
 
@@ -8,7 +10,7 @@ const project = projects.find(({ slug }) => slug === 'libtech-conjoint')!;
 const { responses, relativeImportance, loan, configuration } = libtech;
 const percent = (value: number) => `${value.toFixed(2)}%`;
 const semesterFee = `$${loan.fee.toFixed(2)}`;
-const importance = relativeImportance.reduce((total, attribute) => total + attribute.value, 0);
+const importance = relativeImportance.slice(0, 2).reduce((total, attribute) => total + attribute.value, 0);
 const configurationChange = (configuration.recommended - configuration.original).toFixed(2);
 ---
 <CaseStudy
@@ -24,6 +26,8 @@ const configurationChange = (configuration.recommended - configuration.original)
     { term: 'Decision', detail: 'Pilot a semester loan included in tuition with a basic laptop and device replacement.' },
   ]}
   links={[
+    { label: 'Data and analysis code', href: repo },
+    { label: 'Design your own loan', href: '#builder' },
     { label: 'See modeled preference', href: '#pricing' },
     { label: 'Read the research notes', href: '#research-notes' },
   ]}
@@ -54,17 +58,29 @@ const configurationChange = (configuration.recommended - configuration.original)
   <p>Two focus groups surfaced three practical needs: low cost, dependable access throughout the term and a way to keep working if a device broke. We translated those needs into six attributes for a choice-based survey: price, loan duration, laptop quality, eligibility, damage responsibility and support.</p>
   <p>We used Sawtooth Discover to estimate how the attributes influenced choices and compare loan configurations with short-term campus loans, a commercial rental option and the option to choose none.</p>
 
+  <h2 id="drivers">What students cared about</h2>
+  <BarComparison title="Share of the decision each feature explains" rows={relativeImportance.map((r, i) => ({ ...r, secondary: i > 1 }))} max={40} formatValue={percent}>
+    <p>Relative attribute importance across {responses} responses.</p>
+  </BarComparison>
+  <p class="after">Price and loan length outweighed everything else. Laptop quality mattered least of the things we could spend money on: basic and high-performance models scored within a point of each other.</p>
+  <div id="builder"><LoanBuilder /></div>
+
   <h2 id="recommendation">What we recommended</h2>
   <p>Offer a basic laptop for a full semester, include the loan in tuition and offer device replacement. A basic laptop and a high-performance laptop scored almost identically in the model, so the pilot could start with the simpler option. We also proposed first-come access and program-covered damage.</p>
   <p>Changing those features together moved simulated preference from <strong>{percent(configuration.original)} to {percent(configuration.recommended)}</strong> compared with our original concept, a {configurationChange}-percentage-point difference.</p>
-  <p>Start with a limited pilot. Track applications, device utilization, cost per loan and student satisfaction before committing to a larger program.</p>
+  <ShareShift />
+  <p>Most of that gain, about 20 of the 23.5 points, comes from students who would otherwise use UCF’s own short-term loans. Rent-A-Center’s share doesn’t move. So the semester loan is mainly an upgrade for current borrowers, and a pilot should count new borrowers separately from people switching loan types.</p>
+  <p>Start with a limited pilot. Track applications by borrower type, device utilization, cost per loan and student satisfaction before committing to a larger program.</p>
 
   <h2 id="research-notes">How to read the results</h2>
   <p>The comparisons use choices made in a survey and shares estimated by the simulator. The {semesterFee} figure is an interpolated willingness-to-pay estimate for a longer loan under the study’s scenario assumptions. A pilot would help validate uptake and operating costs.</p>
+  <p>Some choices came from the focus groups, not the model. All three damage policies scored close to zero, so we recommended program-covered damage because students told us they worried about replacement charges.</p>
   <p class="small muted">Research source: UCF MAR 4832 team study, <cite>LibTech Semester Access</cite>, December 2026. Results and scenario exhibits come from the team’s final report.</p>
 </CaseStudy>
 
 <style>
   .pricing-note { margin: var(--s-4) 0 0; color: var(--text-muted); }
+  .after { margin-top: var(--s-4); }
+  #builder { margin-top: var(--s-6); }
   .pricing-note strong { color: var(--text); }
 </style>

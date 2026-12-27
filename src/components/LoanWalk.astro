@@ -1,0 +1,33 @@
+---
+import { libtech } from '../data/libtech';
+// Card visual: the three pricing scenarios in the LibTech case study, in order.
+const { weekIncluded: a, semesterIncluded: b, semesterWithFee: c, fee } = libtech.loan;
+const y = (v: number) => 236 - (v - 44.92) * 11;
+const pts = [
+  { x: 90, v: a, t: 'One week', s: 'in tuition' },
+  { x: 320, v: b, t: 'One semester', s: 'in tuition', hot: true },
+  { x: 550, v: c, t: 'One semester', s: `+$${fee.toFixed(2)} fee` },
+];
+---
+<svg viewBox="0 0 640 340" class="walk">
+  <line x1="90" x2="550" y1={y(a)} y2={y(a)} class="base" />
+  <path d={pts.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${y(p.v)}`).join(' ')} class="line" />
+  {pts.map((p, i) => (
+    <g text-anchor="middle">
+      <circle cx={p.x} cy={y(p.v)} r={p.hot ? 13 : 9} class:list={['dot', { hot: p.hot }]} />
+      <text x={p.x + [12, 0, -12][i]} y={y(p.v) - 26} text-anchor={['end', 'middle', 'start'][i]} class:list={['v', { hot: p.hot }]}>{p.v.toFixed(2)}%</text>
+      <text x={p.x} y="284" class="t">{p.t}</text>
+      <text x={p.x} y="310" class="s">{p.s}</text>
+    </g>
+  ))}
+  <text x="20" y="28" class="s">Simulated preference</text>
+</svg>
+<style>
+  .walk { font-family: var(--font-sans); }
+  .base { stroke: var(--border-strong); stroke-dasharray: 3 6; }
+  .line { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linejoin: round; }
+  .dot { fill: var(--surface-2); stroke: var(--accent); stroke-width: 4; }
+  .dot.hot { fill: var(--gain); stroke: var(--gain); }
+  .v { fill: var(--text); font-size: 25px; font-weight: 700; } .v.hot { fill: var(--gain); font-size: 36px; }
+  .t { fill: var(--text); font-size: 21px; font-weight: 600; } .s { fill: var(--text-muted); font-size: 20px; }
+</style>

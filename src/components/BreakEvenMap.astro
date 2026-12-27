@@ -1,0 +1,135 @@
+---
+import { promotion as p, signedUsd } from '../data/promotion';
+// Net revenue per user = lift - discount cost, the same rule as the published study:
+//   cost = discount x treated revenue, where treated revenue = baseline x (1 + lift).
+// Only the marked point was tested. Everything else is arithmetic on the study's baseline.
+const D_MAX = 20, L_MAX = 25; // percent; break-even runs corner to corner because 20% off needs a 25% lift
+const COLS = 26, ROWS = 15, CELL = 20;
+const W = COLS * CELL, H = ROWS * CELL;
+const base = p.controlMean;
+const studyLift = (p.lift / base) * 100;
+const net = (d: number, l: number) => base * (l / 100 - (d / 100) * (1 + l / 100));
+const biggest = net(0, L_MAX);
+
+const diagonals: string[] = Array(COLS + ROWS - 1).fill('');
+for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+  const n = net(((c + 0.5) / COLS) * D_MAX, (1 - (r + 0.5) / ROWS) * L_MAX);
+  const radius = 0.8 + 6.4 * Math.sqrt(Math.abs(n) / biggest);
+  diagonals[c + ROWS - 1 - r] += `<circle cx="${(c + 0.5) * CELL}" cy="${(r + 0.5) * CELL}" r="${radius.toFixed(1)}" class="${n > 0 ? 'gain' : 'loss'}"/>`;
+}
+const field = diagonals.map((dots, i) => `<g style="animation-delay:${i * 16}ms">${dots}</g>`).join('');
+const curve = Array.from({ length: 41 }, (_, i) => {
+  const d = (i / 40) * D_MAX;
+  return `${i ? 'L' : 'M'}${((d / D_MAX) * W).toFixed(1)} ${(H - (d / (100 - d)) * 100 / L_MAX * H).toFixed(1)}`;
+}).join(' ');
+const top = (l: number) => (1 - l / L_MAX) * 100;
+const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
+---
+<section class="map" aria-labelledby="map-h" data-base={base} data-study={studyLift}>
+  <h2 id="map-h">Would this discount pay for itself?</h2>
+  <p class="verdict"><strong data-net>{signedUsd(p.net)}</strong> <span>per user, <span data-word>so it loses money</span></span></p>
+
+  <div class="plot-wrap">
+    <div class="plot" style={start} data-plot aria-hidden="true">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><g class="field" set:html={field} /><path d={curve} class="even" /></svg>
+      <span class="zone pays">Pays off</span>
+      <span class="zone loses">Loses money</span>
+      <span class="ci" style={`left:50%;top:${top((p.ciHigh / base) * 100)}%;height:${((p.ciHigh - p.ciLow) / base) * 100 / L_MAX * 100}%`}></span>
+      <span class="study" style={`left:50%;top:${top(studyLift)}%`}></span>
+      <span class="study-l" style={`left:50%;top:${top(studyLift)}%`}>My study’s result</span>
+      <span class="hair v"></span><span class="hair h"></span>
+      <span class="point"></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <label><span>Discount <b data-dout>10%</b></span>
+      <input type="range" min="0" max={D_MAX} step="0.5" value="10" data-d autocomplete="off" /></label>
+    <label><span>Sales lift <b data-lout>8.2%</b></span>
+      <input type="range" min="0" max={L_MAX} step="0.1" value="8.2" data-l autocomplete="off" /></label>
+  </div>
+  <p class="need"><span data-need>A 10% discount needs an 11.1% lift to break even.</span> <button type="button" data-reset hidden>Back to my result</button></p>
+  <p class="note">Simulated outcome: public Instacart orders with simulated prices and a planted effect. I tested 10% off only; every other point is arithmetic on the same ${base} baseline. This is revenue after discount cost, not profit. <a href="/projects/promotion-incrementality/">Read the study</a></p>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.map')!;
+  const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const base = Number(root.dataset.base), study = Number(root.dataset.study);
+  const d = $<HTMLInputElement>('[data-d]'), l = $<HTMLInputElement>('[data-l]'), plot = $('[data-plot]');
+  const D = Number(d.max), L = Number(l.max);
+  const pct = (v: number) => `${Number(v.toFixed(1))}%`;
+
+  function render() {
+    const disc = Number(d.value);
+    // 8.2% is the study's estimate rounded for display; use the unrounded value so the published net is exact.
+    const lift = l.value === '8.2' ? study : Number(l.value);
+    const net = Math.round(base * (lift / 100 - (disc / 100) * (1 + lift / 100)) * 100) / 100;
+    const money = `${net < 0 ? '−' : net > 0 ? '+' : ''}$${Math.abs(net).toFixed(2)}`;
+    const word = net > 0 ? 'so it pays for itself' : net < 0 ? 'so it loses money' : 'so it breaks even';
+    root.classList.toggle('gaining', net > 0);
+    $('[data-net]').textContent = money;
+    $('[data-word]').textContent = word;
+    $('[data-dout]').textContent = pct(disc);
+    $('[data-lout]').textContent = pct(Number(l.value));
+    const need = pct((disc / (100 - disc)) * 100);
+    $('[data-need]').textContent = disc ? `A ${pct(disc)} discount needs a lift of ${need} to break even.` : 'With no discount, any lift pays off.';
+    plot.style.setProperty('--px', `${(disc / D) * 100}%`);
+    plot.style.setProperty('--py', `${(1 - lift / L) * 100}%`);
+    d.setAttribute('aria-valuetext', `${pct(disc)} discount, ${money} per user, ${word}`);
+    l.setAttribute('aria-valuetext', `${pct(Number(l.value))} sales lift, ${money} per user, ${word}`);
+    window.dispatchEvent(new CustomEvent('warmth', { detail: Math.max(-1, Math.min(1, net / 25)) }));
+    $('[data-reset]').hidden = d.value === '10' && l.value === '8.2';
+  }
+  function move(e: PointerEvent) {
+    const r = plot.getBoundingClientRect();
+    d.value = String(((e.clientX - r.left) / r.width) * D);
+    l.value = String((1 - (e.clientY - r.top) / r.height) * L);
+    render();
+  }
+  plot.addEventListener('pointerdown', (e) => { plot.setPointerCapture(e.pointerId); move(e); });
+  plot.addEventListener('pointermove', (e) => { if (plot.hasPointerCapture(e.pointerId)) move(e); });
+  for (const input of [d, l]) input.addEventListener('input', render);
+  $('[data-reset]').addEventListener('click', () => { d.value = '10'; l.value = '8.2'; render(); d.focus(); });
+  render();
+</script>
+
+<style>
+  .map { position: relative; min-width: 0; padding: clamp(16px, 2.2vw, 28px); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--r-lg); background: rgb(11 13 30 / .88); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .08); }
+  /* Light behind the window; it turns warm with the result. */
+  .map::before, .map::after { content: ''; position: absolute; z-index: -1; inset: -14px 4% -18px; border-radius: 40px; filter: blur(38px); background: linear-gradient(115deg, #3D6BFF, #7A4DFF 45%, #C065FF 75%, #FF9E7A); opacity: .6; transition: opacity 900ms ease; }
+  .map::after { background: linear-gradient(115deg, #FF7A59, #FFB37A 55%, #FF6FA5); opacity: 0; }
+  .map.gaining::before { opacity: .15; } .map.gaining::after { opacity: .6; }
+  h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+  .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: var(--s-1) 0 var(--s-4); font-size: 1.0625rem; }
+  .verdict strong { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; transition: color 400ms; font-variant-numeric: tabular-nums; }
+  .gaining .verdict strong { color: var(--gain); }
+  .plot { position: relative; aspect-ratio: 26 / 15; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .plot:active { cursor: grabbing; }
+  .plot > * { pointer-events: none; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .field :global(.gain) { fill: var(--gain); }
+  .field :global(.loss) { fill: #8C8CF5; opacity: .72; }
+  .field :global(g) { animation: dot-in 420ms var(--ease) backwards; }
+  @keyframes dot-in { from { opacity: 0; } }
+  .even { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .plot span { position: absolute; }
+  .zone, .study-l { font-size: 0.8125rem; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 99px; white-space: nowrap; }
+  .zone.pays { left: 8%; top: 10%; background: var(--gain); color: var(--bg); }
+  .zone.loses { right: 3%; top: 46%; background: #34307A; color: var(--text); }
+  .ci { width: 2px; margin-left: -1px; background: #fff; }
+  .study { width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--bg); border: 3px solid #fff; }
+  .study-l { z-index: 1; margin: 20px 0 0 0; transform: translateX(-50%); background: #fff; color: var(--bg); }
+  .hair { background: rgb(255 255 255 / .55); }
+  .hair.v { left: var(--px); top: var(--py); bottom: 0; width: 1px; }
+  .hair.h { top: var(--py); left: 0; width: var(--px); height: 1px; }
+  .point { z-index: 2; left: var(--px); top: var(--py); width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid #fff; background: rgb(255 255 255 / .18); transition: background-color 400ms; box-shadow: 0 0 0 1px rgb(10 15 30 / .5), 0 4px 14px rgb(10 15 30 / .4); }
+  .gaining .point { background: var(--gain); }
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5); margin-top: var(--s-4); }
+  label > span { display: flex; justify-content: space-between; font-size: var(--fs-small); }
+  label b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .need { min-height: 28px; margin: var(--s-2) 0 var(--s-2); font-size: var(--fs-small); font-weight: 600; }
+  button { font: inherit; color: var(--accent); background: none; border: 0; padding: 4px 0; margin-left: var(--s-2); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  .note { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); }
+  .note a { color: var(--text); }
+</style>

@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import fpaShot from '../../assets/fpa-overview.png';
+import fpaDrivers from '../../assets/fpa-drivers.png';
+const tableau = 'https://public.tableau.com/views/Company_Performance_Dashboard/d1_PerformanceOverview';
+const repo = 'https://github.com/tcampayne/fpa-profitability-market-trends-dashboard';
+---
+<CaseStudy
+  slug="fpa-dashboard"
+  title="Where do profits come from across industries?"
+  dek="An interactive Tableau dashboard for exploring revenue, margin and investment in R&D and advertising across companies, industries and two decades of fiscal years."
+  description="FP&A dashboard case study: a Tableau dashboard comparing profitability, R&D and advertising spending across companies and industries, 2000–2023."
+  provenance={[]}
+  facts={[
+    { term: 'Question', detail: 'How do high-profit companies differ from low-profit ones, and which spending categories move with profit?' },
+    { term: 'My role', detail: 'Independent project covering data preparation, financial metric development, dashboard design and statistical analysis of profitability drivers.' },
+    { term: 'Data', detail: 'Annual financials for U.S. and Canadian public companies, fiscal years 2000–2023, in USD millions.' },
+    { term: 'Techniques', detail: 'Calculated fields, LOD expressions, parameters, sets, trend lines' },
+    { term: 'Tools', detail: 'Tableau, Excel' },
+  ]}
+  links={[
+    { label: 'Interactive dashboard', href: tableau, note: 'Tableau Public' },
+    { label: 'Repository and documentation', href: repo },
+  ]}
+>
+  <Fragment slot="summary">
+    <p>Finance teams need to see quickly where profit comes from, and whether spending on R&D or advertising is paying off. I built a two-view Tableau dashboard: an overview of sales, spending and headcount trends with the top-performing companies each year, and a drivers view that compares spending with sales and profit.</p>
+  </Fragment>
+
+  <Fragment slot="lead">
+  <figure class="shot">
+    <Image src={fpaShot} alt="Performance Overview dashboard: KPI tiles for sales, ad spend, R&D spend and employees with sparklines, and a table of the top five companies by annual gross revenue for 2021–2023 with profit margins." widths={[720, 1080, 1436]} sizes="(min-width: 1024px) 680px, 100vw" />
+    <figcaption>Performance Overview. KPI tiles with trend lines, and the top companies by revenue each year with their profit margins.</figcaption>
+  </figure>
+  <figure class="shot">
+    <Image src={fpaDrivers} alt="Drivers view: bar charts of advertising, R&D and long-term debt as drivers of sales and of profit, beside scatter plots with trend lines relating sales and profit to the selected expense driver." widths={[720, 1080, 1439]} sizes="(min-width: 1024px) 680px, 100vw" />
+    <figcaption>Drivers view. Spending categories compared with sales and profit, with trend lines for the selected expense driver.</figcaption>
+  </figure>
+  </Fragment>
+
+  <h2 id="data">Data</h2>
+  <p>Annual financials for U.S. and Canadian public companies, fiscal years 2000–2023, recorded in USD millions. The data came as a spreadsheet; its original provider isn’t documented.</p>
+
+  <h2 id="design">Design decisions</h2>
+  <ul>
+    <li><strong>Readable scale.</strong> Monetary values are stored in millions; calculated fields format them as millions, billions or trillions, with signs preserved, across tiles, charts and tooltips.</li>
+    <li><strong>Missing values stay missing.</strong> Nulls in assets, income, R&D and similar fields are left as nulls rather than imputed, so averages aren’t distorted by invented zeros.</li>
+    <li><strong>Outliers are kept.</strong> Very large firms are real, not errors. Dropping them would misstate industry totals, so they stay in, and the findings treat them as a limitation.</li>
+    <li><strong>A clear high/low profit split.</strong> The comparison uses an explicit net-income threshold defined in the data dictionary, not a visual judgment.</li>
+  </ul>
+
+  <h2 id="findings">What it shows</h2>
+  <p>The drivers view shows R&D and advertising spending moving with profit across companies, and very large firms pull hard on the trend lines. These are descriptive associations across firms of very different sizes. They don’t show that spending more would raise any one company’s profit.</p>
+
+  <h2 id="limitations">Limitations</h2>
+  <ul>
+    <li><strong>Source not documented.</strong> The spreadsheet’s original provider isn’t recorded, so I make no claims about coverage beyond the years and fields shown.</li>
+    <li><strong>Associations, not causes.</strong> No controls for company size, industry or time.</li>
+    <li><strong>Some aggregate views need review.</strong> The location view shows totals in the trillions, which suggests values summed across years. I’m checking the calculation before relying on that view.</li>
+    <li><strong>No scripted pipeline.</strong> Preparation was done in Excel and Tableau, so a refresh is manual.</li>
+  </ul>
+
+  <h2 id="next">What I’d do next</h2>
+  <ul>
+    <li>Confirm the data source and terms, and document coverage by year.</li>
+    <li>Move preparation into versioned SQL so a refresh is reproducible.</li>
+    <li>Normalize spending by revenue and compare within industries before drawing conclusions about efficiency.</li>
+  </ul>
+</CaseStudy>

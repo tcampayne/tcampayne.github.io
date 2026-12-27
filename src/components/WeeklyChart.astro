@@ -1,0 +1,77 @@
+---
+import Badge from './Badge.astro';
+import { weekly as w, usd } from '../data/promotion';
+// Real data: weekly mean revenue per active user-week by arm, computed from the Promotion repo's panel_df.csv.
+interface Props { compact?: boolean; }
+const { compact = false } = Astro.props;
+const W = 640, H = compact ? 400 : 300;
+const pad = compact ? { l: 20, r: 120, t: 56, b: 52 } : { l: 56, r: 104, t: 28, b: 44 };
+const first = compact ? 1 : 0;
+const yMin = compact ? 102 : 100, yMax = compact ? 120 : 136;
+const x = (i: number) => pad.l + ((i - first) / (11 - first)) * (W - pad.l - pad.r);
+const y = (v: number) => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+const path = (vals: readonly number[]) => vals.map((v, i) => [i, v] as const).filter(([i]) => i >= first).map(([i, v], k) => `${k ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+const divider = (x(w.postStart - 1) + x(w.postStart)) / 2;
+const yTicks = compact ? [105, 110, 115] : [100, 110, 120, 130];
+const last = 11;
+const gap = ((w.treated[6] / w.control[6] - 1) * 100).toFixed(1);
+---
+<figure class={compact ? 'wk compact' : 'wk'}>
+  <svg viewBox={`0 0 ${W} ${H}`} role={compact ? undefined : 'img'} aria-hidden={compact ? 'true' : undefined} aria-labelledby={compact ? undefined : 'wk-t wk-d'} xmlns="http://www.w3.org/2000/svg">
+    {!compact && <title id="wk-t">Weekly revenue per active user, treatment versus control</title>}
+    {!compact && <desc id="wk-d">The two groups track closely through the six pre-period weeks. From week 6, when the planted effect starts, treatment sits about 8 percent above control in every week. Week 0 is higher for both groups because it contains each user's first order.</desc>}
+    <rect x={divider} y={pad.t} width={x(last) - divider + 8} height={H - pad.t - pad.b} class="post" />
+    {yTicks.map((t) => (<g><line x1={pad.l} x2={x(last) + 8} y1={y(t)} y2={y(t)} class="grid" />{!compact && <text x={pad.l - 10} y={y(t) + 4} text-anchor="end" class="tick">${t}</text>}</g>))}
+    <line x1={divider} x2={divider} y1={pad.t - 8} y2={H - pad.b} class="divider" />
+    <text x={divider - 8} y={pad.t - 14 + (compact ? 0 : 6)} text-anchor="end" class="lbl">Pre</text>
+    <text x={divider + 8} y={pad.t - 14 + (compact ? 0 : 6)} class="lbl">Post (+8% planted)</text>
+    <path d={path(w.control)} class="control" />
+    <path d={path(w.treated)} class="treated" />
+    {w.treated.map((v, i) => i >= first && <circle cx={x(i)} cy={y(v)} r={compact ? 4.5 : 3} class="tdot" />)}
+    <text x={x(last) + 12} y={y(w.treated[last]) + 4} class="end treated-l">Treatment</text>
+    <text x={x(last) + 12} y={y(w.control[last]) + 4} class="end control-l">Control</text>
+    {!compact && [0, 3, 6, 9, 11].map((i) => <text x={x(i)} y={H - pad.b + 22} text-anchor="middle" class="tick">Wk {i}</text>)}
+    {compact && <text x={pad.l} y={H - 14} class="cap">Mean revenue per active user-week · weeks 1–11 · real panel data</text>}
+  </svg>
+  {!compact && (
+    <figcaption>
+      <Badge kind="simulated" />
+      <span>Mean revenue per active user-week, from the published panel. Weeks run on each user’s own order timeline, and week 0 contains each user’s first order. In week 6 the gap is {gap}%, matching the planted +8%.</span>
+    </figcaption>
+  )}
+  {!compact && (
+    <details>
+      <summary>View data table</summary>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Weekly means by group">
+        <table>
+          <caption class="sr-only">Weekly mean revenue per active user-week</caption>
+          <thead><tr><th scope="col">Week</th><th scope="col">Period</th><th scope="col" class="num">Control</th><th scope="col" class="num">Treatment</th></tr></thead>
+          <tbody>{w.control.map((c, i) => <tr><td>{i}</td><td>{i < w.postStart ? 'Pre' : 'Post'}</td><td class="num">{usd(c)}</td><td class="num">{usd(w.treated[i])}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </details>
+  )}
+</figure>
+<style>
+  .wk { margin: var(--s-6) 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-5); background: var(--surface); }
+  .wk.compact { margin: 0; border: 0; padding: 0; background: transparent; width: 100%; height: 100%; }
+  .compact svg { width: 100%; height: 100%; }
+  svg { width: 100%; height: auto; font-family: var(--font-sans); overflow: visible; }
+  .post { fill: var(--accent); opacity: .06; }
+  .grid { stroke: var(--border); }
+  .divider { stroke: var(--text-subtle); stroke-dasharray: 3 4; stroke-width: 1.25; }
+  .tick { fill: var(--text-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .lbl { fill: var(--text-muted); font: 500 12px var(--font-mono); letter-spacing: .04em; }
+  .control { fill: none; stroke: var(--text-subtle); stroke-width: 2; stroke-dasharray: 6 5; }
+  .treated { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; }
+  .compact .treated { stroke-width: 3.5; } .compact .control { stroke-width: 2.5; }
+  .tdot { fill: var(--accent); }
+  .end { font-size: 13px; font-weight: 600; }
+  .compact .end { font-size: 19px; }
+  .cap { fill: var(--text-subtle); font-size: 15px; }
+  .compact .lbl { font-size: 16px; }
+  .treated-l { fill: var(--accent); } .control-l { fill: var(--text-muted); }
+  figcaption { margin-top: var(--s-4); font-size: var(--fs-small); color: var(--text-muted); display: flex; flex-direction: column; gap: var(--s-2); align-items: flex-start; }
+  details { margin-top: var(--s-4); font-size: var(--fs-small); }
+  summary { cursor: pointer; color: var(--accent); font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; }
+</style>

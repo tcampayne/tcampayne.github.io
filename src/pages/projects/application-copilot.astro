@@ -1,0 +1,122 @@
+---
+import CaseStudy from '../../layouts/CaseStudy.astro';
+import CopilotDiagram from '../../components/CopilotDiagram.astro';
+// The tool's code is private. This page shows no code, identifiers, metrics or real data.
+// The example form and candidate are fictional.
+const capabilities = [
+  { name: 'Evidence-grounded AI', line: 'The model may only choose from confirmed facts or cite approved records. Otherwise it abstains.', href: '#grounded' },
+  { name: 'Deterministic routing', line: 'Rules and saved answers come first. AI handles only what’s left, and some fields never reach it.', href: '#routing' },
+  { name: 'Evaluation framework', line: 'Regression tests on sanitized pages, behavioral guarantees as tests, and a held-out question set.', href: '#evaluation' },
+  { name: 'Human oversight', line: 'Edits are never overwritten, uncertain answers are flagged, and the person clicks every Submit.', href: '#oversight' },
+];
+---
+<CaseStudy
+  slug="application-copilot"
+  title="Designing a trustworthy AI copilot for complex application workflows"
+  dek="A human-in-the-loop browser assistant combining deterministic rules, evidence-grounded LLM responses, structured validation and user-controlled execution."
+  description="Case study: a human-in-the-loop AI copilot for application forms, with deterministic routing, evidence-grounded LLM responses, structured validation, an evaluation framework and user-controlled submission."
+  provenance={['synthetic']}
+  facts={[
+    { term: 'Question', detail: 'How can AI take the repetition out of long forms without inventing facts or taking control away from the person?' },
+    { term: 'My role', detail: 'Independently led the product definition, system requirements, safety policies, evaluation framework and regression testing. Implemented the system using Claude Code and Codex as AI coding agents, validating changes through automated testing and hands-on evaluation. AI coding agents generated most of the implementation code.' },
+    { term: 'Status', detail: 'Private personal tool. The code is not public; this page uses a fictional form and candidate.' },
+    { term: 'Tools', detail: 'Python, LLM structured output, schema validation, browser extension, pytest' },
+  ]}
+  links={[
+    { label: 'Architecture', href: '#architecture' },
+    { label: 'Evaluation framework', href: '#evaluation' },
+  ]}
+>
+  <Fragment slot="summary">
+    <p>Job applications ask the same questions in slightly different words, in forms that each behave differently. An LLM can fill them quickly, and it will also confidently invent a degree, a skill or a number. In the evidence-grounded configuration shown on this page, the copilot fills only what it can verify, hands everything else to the person, and never clicks Submit.</p>
+    <p>The hard part was product judgment, not model choice: deciding where AI is allowed, what counts as evidence, and how the person stays in control.</p>
+  </Fragment>
+
+  <Fragment slot="lead">
+    <ul class="caps" aria-label="Core capabilities">
+      {capabilities.map((c) => (
+        <li><a href={c.href}><span class="cap-name">{c.name}</span><span class="cap-line">{c.line}</span></a></li>
+      ))}
+    </ul>
+    <div id="architecture"><CopilotDiagram /></div>
+  </Fragment>
+
+  <h2 id="grounded">Evidence-grounded AI</h2>
+  <p>For short questions the model can only <em>choose</em> from a list of the person’s confirmed facts, or answer “none”. It never writes the value itself. For longer answers it must cite the approved records it used, and a validator then runs two checks:</p>
+  <ul>
+    <li>Every number in the draft must appear in the cited records.</li>
+    <li>Claims on a do-not-claim list are rejected.</li>
+  </ul>
+  <p>A failing draft gets one retry with the reason attached. If it fails again, the field is left blank for the person. The posting and the page are treated as untrusted input, and structured outputs limit what an injected instruction could change.</p>
+
+  <h2 id="routing">Deterministic routing</h2>
+  <p>Each field goes through a fixed order. Explicit rules come first, then profile data, then answers the person has saved and confirmed, and only then AI. Some categories never reach the model at all: identity and contact details, legal attestations, signatures, demographics and compensation.</p>
+  <p>In the configuration shown here, an experience or qualification question without a supporting confirmed fact goes to the person to confirm; it isn’t answered “yes” by default. The tool also has optional assumption settings. Answers filled that way are outlined as default fills, not confirmed facts, and the person reviews them before submitting.</p>
+
+  <h3 id="example">A worked example</h3>
+  <p>A fictional candidate applying on a fictional “Acme Careers” form:</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Worked example: how each field is routed">
+    <table>
+      <thead><tr><th scope="col">Field</th><th scope="col">Route</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Full name</td><td>Profile</td><td>Filled from the profile</td></tr>
+        <tr><td>Which tools have you used? (Tableau / Looker / Power BI)</td><td>AI, fact selection</td><td>Model picks “Tableau” from the confirmed-facts list. Marked as AI-filled.</td></tr>
+        <tr><td>Do you have experience with Snowflake?</td><td>No confirmed fact</td><td>Left for the person to confirm, flagged “needs you”. Not defaulted to “yes”.</td></tr>
+        <tr><td>Describe a time data changed a decision (150 words)</td><td>AI, cited draft</td><td>Draft cites two approved records. A number not found in them fails the check, the one retry also fails, and the draft goes to the person.</td></tr>
+        <tr><td>Are you legally authorized to work…?</td><td>Never AI</td><td>Left for the person, flagged “needs you”</td></tr>
+        <tr><td>Desired salary</td><td>Never AI</td><td>Left for the person</td></tr>
+        <tr><td>Typed signature</td><td>Never AI</td><td>Left for the person</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="evaluation">Evaluation framework</h2>
+  <ul>
+    <li><strong>Regression tests on realistic pages.</strong> Hundreds of automated tests run against sanitized offline copies of common application-page types, with scripts, tokens and personal data stripped. A test also checks the sanitizer.</li>
+    <li><strong>Behavioral guarantees as tests.</strong> “An edit survives reload and refill”, “a cleared box stays empty” and “metrics never contain values” are each tested directly.</li>
+    <li><strong>An offline question set with a held-out split.</strong> Labelled application questions run through the real routing logic with saved answers turned off, so the evaluation measures interpretation rather than memory. An answer counts as correct only if it matches the label.</li>
+    <li><strong>Telemetry that measures outcomes, not content.</strong> Each field’s outcome is recorded without the value typed: filled, corrected by the person, needs input, or couldn’t interpret. Uninterpretable fields can then be turned into new test cases.</li>
+  </ul>
+  <div class="callout"><p>I haven’t published an accuracy or time-saved number. I’ll add one only after running the held-out evaluation and reviewing the results, not from development runs.</p></div>
+
+  <h2 id="oversight">Human oversight</h2>
+  <ul>
+    <li><strong>Never overwrite the person.</strong> Any field the person edits, or deliberately clears, is locked. Automatic passes skip it, including after page errors, re-renders and reloads.</li>
+    <li><strong>The person submits.</strong> The copilot refuses to click submit-type buttons. Moving between pages and final submission are always done by the person.</li>
+    <li><strong>Uncertainty is visible.</strong> AI-written and default fills are outlined in different colours, and fields that need the person are flagged, so review starts with the answers most likely to need a second look.</li>
+  </ul>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="What is automated and what is always the person">
+    <table>
+      <thead><tr><th scope="col">Automated</th><th scope="col">Always the person</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Filling fields from rules, profile, saved answers and validated AI answers; attaching the chosen resume; routine job-site account steps the person has turned on (sign-in, site terms)</td>
+          <td>Reviewing every page, moving between pages, clicking Submit, typed signatures and attestations, unconfirmed experience claims, anything the copilot can’t interpret</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="limitations">Limitations</h2>
+  <ul>
+    <li>Built and tested for one user; there are no adoption or production metrics.</li>
+    <li>Form layouts change, so field detection needs ongoing maintenance. That’s why unrecognized fields go to the person instead of being guessed.</li>
+    <li>The code is private because it handles personal data. This page describes the design and uses fictional data throughout.</li>
+  </ul>
+
+  <h2 id="next">What I’d do next</h2>
+  <ul>
+    <li>Report held-out accuracy, abstention rate and the share of fields the person corrected.</li>
+    <li>Build a small public demo on a fictional form to show the review states interactively.</li>
+  </ul>
+</CaseStudy>
+
+<style>
+  .caps { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; gap: var(--s-3); }
+  @media (min-width: 640px) { .caps { grid-template-columns: 1fr 1fr; } }
+  .caps li { margin: 0; }
+  .caps a { display: flex; flex-direction: column; gap: var(--s-1); height: 100%; padding: var(--s-4) var(--s-5); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); text-decoration: none; transition: border-color var(--dur-1) var(--ease); }
+  .caps a:hover { border-color: var(--border-strong); }
+  .cap-name { color: var(--text); font-weight: 600; }
+  .cap-line { color: var(--text-muted); font-size: var(--fs-small); line-height: 1.5; }
+</style>

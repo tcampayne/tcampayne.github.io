@@ -1,0 +1,95 @@
+---
+import Base from './Base.astro';
+import Badge, { type Provenance } from '../components/Badge.astro';
+import KeyFacts from '../components/KeyFacts.astro';
+import EvidenceLinks from '../components/EvidenceLinks.astro';
+import { published } from '../data/projects';
+
+interface Props {
+  slug: string;
+  title: string;
+  dek: string;
+  provenance: Provenance[];
+  facts: { term: string; detail: string }[];
+  links: { label: string; href: string; note?: string }[];
+  description: string;
+}
+const { slug, title, dek, provenance, facts, links, description } = Astro.props;
+const i = published.findIndex((p) => p.slug === slug);
+const name = published[i]?.name;
+const prev = i > 0 ? published[i - 1] : undefined;
+const next = i >= 0 && i < published.length - 1 ? published[i + 1] : undefined;
+---
+<Base title={title} description={description} ogImage={`/og/${slug}.png`} type="article">
+  <article class="container case">
+    <header class="case-head">
+      <nav aria-label="Breadcrumb" class="crumb small"><a href="/#work">Work</a> <span aria-hidden="true">/</span> <span aria-current="page">{name}</span></nav>
+      <h1>{title}</h1>
+      <p class="dek">{dek}</p>
+      <div class="badges">{provenance.map((k) => <Badge kind={k} />)}</div>
+    </header>
+
+    <div class="case-grid">
+      <section class="cs-summary" aria-labelledby="summary-h">
+        <h2 id="summary-h" class="sr-only">Summary</h2>
+        <slot name="summary" />
+      </section>
+      <div class="cs-lead"><slot name="lead" /></div>
+      <div class="case-aside">
+        <KeyFacts facts={facts}>
+          <div class="links">
+            <p class="eyebrow">Evidence</p>
+            <EvidenceLinks links={links} />
+          </div>
+        </KeyFacts>
+      </div>
+      <div class="case-body"><slot /></div>
+    </div>
+
+    <nav class="pager" aria-label="More projects">
+      {prev ? <a href={`/projects/${prev.slug}/`} rel="prev"><span class="eyebrow">Previous</span><span>{prev.name}</span></a> : <span />}
+      {next ? <a href={`/projects/${next.slug}/`} rel="next" class="next"><span class="eyebrow">Next</span><span>{next.name}</span></a> : <a href="/#work" class="next"><span class="eyebrow">Back to</span><span>All work</span></a>}
+    </nav>
+  </article>
+</Base>
+<style>
+  .case { padding-top: var(--s-7); }
+  .case-head { max-width: 820px; margin-bottom: var(--s-7); }
+  .crumb { margin-bottom: var(--s-4); color: var(--text-subtle); }
+  .crumb a { color: var(--text-muted); }
+  .dek { font-size: 1.1875rem; color: var(--text-muted); margin: var(--s-4) 0 var(--s-4); max-width: 62ch; }
+  .badges { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+  /* Mobile: summary -> key findings/visuals -> key facts -> details. Desktop: sticky facts sidebar beside all rows. */
+  .case-grid { display: grid; gap: var(--s-7); grid-template-columns: minmax(0, 1fr); }
+  .cs-summary, .cs-lead, .case-body { max-width: var(--measure); min-width: 0; }
+  .cs-summary { font-size: 1.125rem; }
+  .cs-summary :global(p:last-child) { margin-bottom: 0; }
+  .cs-lead:empty { display: none; }
+  @media (min-width: 1024px) {
+    .case-grid { grid-template-columns: minmax(0, 1fr) 300px; column-gap: var(--s-8); row-gap: var(--s-7); align-items: start; }
+    .cs-summary { grid-column: 1; grid-row: 1; }
+    .cs-lead { grid-column: 1; grid-row: 2; }
+    .case-body { grid-column: 1; grid-row: 3; }
+    .case-aside { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 80px; align-self: start; }
+  }
+  .cs-lead :global(.metrics) { display: grid; gap: var(--s-4); margin: 0 0 var(--s-6); }
+  @media (min-width: 640px) { .cs-lead :global(.metrics) { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+  .cs-lead :global(figure + figure) { margin-top: var(--s-6); }
+  .case-body :global(h2) { margin: var(--s-8) 0 var(--s-4); scroll-margin-top: 80px; }
+  .case-body > :global(h2:first-child) { margin-top: 0; }
+  .case-body :global(h3) { margin: var(--s-6) 0 var(--s-3); }
+  .case-body :global(.metrics) { display: grid; gap: var(--s-4); margin: var(--s-6) 0; }
+  @media (min-width: 640px) { .case-body :global(.metrics) { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
+  .case-body :global(.callout) { border-left: 3px solid var(--border-strong); background: var(--surface); padding: var(--s-4) var(--s-5); border-radius: 0 var(--r-sm) var(--r-sm) 0; margin: var(--s-5) 0; }
+  .case-body :global(.callout p:last-child) { margin-bottom: 0; }
+  .case :global(figure.shot) { margin: var(--s-6) 0; }
+  .case :global(figure.shot img) { border: 1px solid var(--border); border-radius: var(--r-sm); }
+  .case :global(figure.shot figcaption) { font-size: var(--fs-small); color: var(--text-muted); margin-top: var(--s-3); }
+  .case-body :global(.table-wrap) { overflow-x: auto; margin: var(--s-5) 0; }
+  .links { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--border); }
+  .links .eyebrow { margin-bottom: var(--s-3); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-9); padding-top: var(--s-6); border-top: 1px solid var(--border); }
+  .pager a { display: flex; flex-direction: column; gap: var(--s-1); text-decoration: none; color: var(--text); padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-md); }
+  .pager a:hover { border-color: var(--border-strong); }
+  .pager .next { text-align: right; grid-column: 2; }
+</style>

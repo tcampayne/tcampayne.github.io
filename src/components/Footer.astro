@@ -1,0 +1,22 @@
+---
+import { site } from '../data/site';
+const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p class="small muted">© {new Date().getFullYear()} {site.name}. Built with Astro. <a href={site.links.source} rel="noopener">Site source<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>. Updated {updated}.</p>
+    <ul class="small">
+      <li><a href={site.links.linkedin} rel="noopener">LinkedIn</a></li>
+      <li><a href={site.links.github} rel="noopener">GitHub</a></li>
+      <li><a href={site.links.tableau} rel="noopener">Tableau Public</a></li>
+    </ul>
+  </div>
+</footer>
+<style>
+  .site-footer { border-top: 1px solid var(--border); padding-block: var(--s-6); margin-top: var(--s-8); }
+  .footer-inner { display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: space-between; align-items: baseline; }
+  .footer-inner p { margin: 0; }
+  ul { display: flex; gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
+  li + li { margin-top: 0; }
+  a { color: var(--text-muted); }
+</style>

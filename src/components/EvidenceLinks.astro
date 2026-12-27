@@ -1,0 +1,21 @@
+---
+interface LinkItem { label: string; href: string; note?: string; }
+interface Props { links: LinkItem[]; }
+const { links } = Astro.props;
+---
+<ul class="evidence">
+  {links.map((l) => (
+    <li>
+      {l.href.startsWith('http')
+        ? <a href={l.href} rel="noopener">{l.label}<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>
+        : <a href={l.href}>{l.label}</a>}
+      {l.note && <span class="note">{l.note}</span>}
+    </li>
+  ))}
+</ul>
+<style>
+  .evidence { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+  .evidence li + li { margin-top: 0; }
+  .evidence a { font-weight: 500; }
+  .note { display: block; color: var(--text-subtle); font-size: var(--fs-small); }
+</style>

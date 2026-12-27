@@ -1,0 +1,22 @@
+---
+import Badge, { type Provenance } from './Badge.astro';
+interface Props { label: string; value: string; provenance: Provenance; interval?: string; tone?: 'pos' | 'neg' | 'neutral'; }
+const { label, value, provenance, interval, tone = 'neutral' } = Astro.props;
+if (!provenance) throw new Error(`MetricCallout "${label}" is missing a provenance label`);
+---
+<figure class="metric">
+  <div class="label">{label}</div>
+  <div class={`value tone-${tone}`}>{value}</div>
+  {interval && <div class="interval">{interval}</div>}
+  <figcaption><Badge kind={provenance} /> <span class="foot"><slot /></span></figcaption>
+</figure>
+<style>
+  .metric { margin: 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-5); display: flex; flex-direction: column; gap: var(--s-2); background: var(--surface); }
+  .label { font-family: var(--font-mono); font-size: var(--fs-mono-xs); letter-spacing: .06em; text-transform: uppercase; color: var(--text-subtle); }
+  .value { font-family: var(--font-mono); font-size: var(--fs-metric); line-height: 1; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .tone-neg { color: var(--neg); }
+  .tone-pos { color: var(--pos); }
+  .interval { color: var(--text-subtle); font-size: var(--fs-small); font-variant-numeric: tabular-nums; }
+  figcaption { font-size: var(--fs-small); color: var(--text-muted); line-height: 1.5; margin-top: var(--s-2); }
+  .foot { display: block; margin-top: var(--s-2); }
+</style>

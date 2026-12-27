@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { published } from '../data/projects';
+---
+<Base title="Page not found" noindex>
+  <section class="container section">
+    <p class="eyebrow">404</p>
+    <h1>That page doesn’t exist.</h1>
+    <p class="muted" style="margin-top: var(--s-4)">It may have moved. Here’s the work instead:</p>
+    <ul>
+      {published.map((p) => <li><a href={`/projects/${p.slug}/`}>{p.title}</a></li>)}
+    </ul>
+    <p><a href="/">Back to home</a></p>
+  </section>
+</Base>

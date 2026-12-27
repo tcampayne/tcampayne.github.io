@@ -3,6 +3,10 @@ import { promotion as p, signedUsd } from '../data/promotion';
 // Net revenue per user = lift - discount cost, the same rule as the published study:
 //   cost = discount x treated revenue, where treated revenue = baseline x (1 + lift).
 // Only the marked point was tested. Everything else is arithmetic on the study's baseline.
+// `inStudy` = shown on the study's own page.
+interface Props { inStudy?: boolean }
+const { inStudy = false } = Astro.props;
+const H2 = inStudy ? 'h3' : 'h2';
 const D_MAX = 20, L_MAX = 25; // percent; break-even runs corner to corner because 20% off needs a 25% lift
 const COLS = 26, ROWS = 15, CELL = 20;
 const W = COLS * CELL, H = ROWS * CELL;
@@ -26,7 +30,7 @@ const top = (l: number) => (1 - l / L_MAX) * 100;
 const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
 ---
 <section class="map" aria-labelledby="map-h" data-base={base} data-study={studyLift}>
-  <h2 id="map-h">Would this discount pay for itself?</h2>
+  <H2 id="map-h">Would this discount pay for itself?</H2>
   <p class="verdict"><strong data-net>{signedUsd(p.net)}</strong> <span>per user, <span data-word>so it loses money</span></span></p>
 
   <div class="plot-wrap">
@@ -49,7 +53,7 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
       <input type="range" min="0" max={L_MAX} step="0.1" value="8.2" data-l autocomplete="off" /></label>
   </div>
   <p class="need"><span data-need>A 10% discount needs an 11.1% lift to break even.</span> <button type="button" data-reset hidden>Back to my result</button></p>
-  <p class="note">Simulated outcome: public Instacart orders with simulated prices and a planted effect. I tested 10% off only; every other point is arithmetic on the same ${base} baseline. This is revenue after discount cost, not profit. <a href="/projects/promotion-incrementality/">Read the study</a></p>
+  <p class="note">Simulated outcome: public Instacart orders with simulated prices and a planted effect. I tested 10% off only; every other point is arithmetic on the same ${base} baseline. This is revenue after discount cost, not profit.{!inStudy && <> <a href="/projects/promotion-incrementality/">Read the study</a></>}</p>
 </section>
 
 <script>
@@ -100,7 +104,7 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
   .map::before, .map::after { content: ''; position: absolute; z-index: -1; inset: -14px 4% -18px; border-radius: 40px; filter: blur(38px); background: linear-gradient(115deg, #3D6BFF, #7A4DFF 45%, #C065FF 75%, #FF9E7A); opacity: .6; transition: opacity 900ms ease; }
   .map::after { background: linear-gradient(115deg, #FF7A59, #FFB37A 55%, #FF6FA5); opacity: 0; }
   .map.gaining::before { opacity: .15; } .map.gaining::after { opacity: .6; }
-  h2 { font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
+  h2, h3 { margin: 0 !important; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
   .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: var(--s-1) 0 var(--s-4); font-size: 1.0625rem; }
   .verdict strong { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; transition: color 400ms; font-variant-numeric: tabular-nums; }
   .gaining .verdict strong { color: var(--gain); }

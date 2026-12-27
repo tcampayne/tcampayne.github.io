@@ -19,7 +19,7 @@ const cards = [
   { file: 'home', eyebrow: 'Data Science · Product · Applied AI', title: 'Tristen Campayne', dek: 'I solve business problems with data, experiments and applied AI. Case studies with the decision, method, evidence and limitations.' },
   { file: 'promotion-incrementality', eyebrow: 'Case study · Experimentation', title: 'Should we roll out a 10% discount?', dek: 'Planted +8% effect recovered ($28.50 vs $27.99 per user). The discount costs $37.79, so the net is −$9.29.', badge: 'Simulated outcome' },
   { file: 'application-copilot', eyebrow: 'Case study · Applied AI', title: 'An AI copilot that drafts, but never submits', dek: 'Rules first, AI last. Ground it or abstain. Never overwrite the person.' },
-  { file: 'fpa-dashboard', eyebrow: 'Case study · BI', title: 'Where do profits come from across industries?', dek: 'A Tableau dashboard comparing revenue, margin, R&D and advertising, 2000–2023.' },
+  { file: 'fpa-dashboard', eyebrow: 'Case study · BI', title: 'Which spending moves with profit?', dek: 'A Tableau dashboard on two decades of public-company financials. Ads track sales; R&D tracks profit.' },
   { file: 'libtech-conjoint', eyebrow: 'Case study · Product research', title: 'How should UCF design a semester laptop loan?', dek: 'Focus groups and conjoint research informed a semester-long laptop loan included in tuition.' },
   { file: 'costco-meal-prep', eyebrow: 'Case study · Product strategy', title: 'What would make a Costco meal-prep launch viable?', dek: 'An academic launch proposal, and the sales assumption that decides whether it pays off.' },
 ];

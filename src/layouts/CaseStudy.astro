@@ -3,7 +3,7 @@ import Base from './Base.astro';
 import Badge, { type Provenance } from '../components/Badge.astro';
 import KeyFacts from '../components/KeyFacts.astro';
 import EvidenceLinks from '../components/EvidenceLinks.astro';
-import { featured, projects } from '../data/projects';
+import { projects, published } from '../data/projects';
 
 interface Props {
   slug: string;
@@ -16,9 +16,9 @@ interface Props {
 }
 const { slug, title, dek, provenance, facts, links, description } = Astro.props;
 const name = projects.find((p) => p.slug === slug)?.name;
-const i = featured.findIndex((p) => p.slug === slug);
-const prev = i > 0 ? featured[i - 1] : undefined;
-const next = i >= 0 ? featured[i + 1] : undefined;
+const i = published.findIndex((p) => p.slug === slug);
+const prev = i > 0 ? published[i - 1] : undefined;
+const next = i >= 0 ? published[i + 1] : undefined;
 ---
 <Base title={title} description={description} ogImage={`/og/${slug}.png`} type="article">
   <article class="container case">
@@ -74,7 +74,7 @@ const next = i >= 0 ? featured[i + 1] : undefined;
   }
   .cs-lead :global(.metrics) { display: grid; gap: var(--s-4); margin: 0 0 var(--s-6); }
   @media (min-width: 640px) { .cs-lead :global(.metrics) { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); } }
-  .cs-lead :global(figure + figure) { margin-top: var(--s-6); }
+  .cs-lead > :global(figure + figure), .cs-lead > :global(.metrics + figure) { margin-top: var(--s-6); }
   .case-body :global(h2) { margin: var(--s-8) 0 var(--s-4); scroll-margin-top: 80px; }
   .case-body > :global(h2:first-child) { margin-top: 0; }
   .case-body :global(h3) { margin: var(--s-6) 0 var(--s-3); }
@@ -83,8 +83,9 @@ const next = i >= 0 ? featured[i + 1] : undefined;
   .case-body :global(.callout) { border-left: 3px solid var(--border-strong); background: var(--surface); padding: var(--s-4) var(--s-5); border-radius: 0 var(--r-sm) var(--r-sm) 0; margin: var(--s-5) 0; }
   .case-body :global(.callout p:last-child) { margin-bottom: 0; }
   .case :global(figure.shot) { margin: var(--s-6) 0; }
-  .case :global(figure.shot img) { border: 1px solid var(--border); border-radius: var(--r-sm); }
-  .case :global(figure.shot figcaption) { font-size: var(--fs-small); color: var(--text-muted); margin-top: var(--s-3); }
+  .case :global(figure.shot) { padding: clamp(12px, 2vw, 20px); border-radius: var(--r-lg); background: radial-gradient(90% 90% at 100% 0%, #B9F2DF, transparent 65%), radial-gradient(90% 100% at 0% 100%, #9DB4FF, transparent 70%), #D6E6FF; }
+  .case :global(figure.shot img) { display: block; border-radius: var(--r-md); box-shadow: 0 14px 34px -16px rgb(20 30 80 / .55); }
+  .case :global(figure.shot figcaption) { font-size: var(--fs-small); color: #1B2542; margin-top: var(--s-3); }
   .case-body :global(.table-wrap) { overflow-x: auto; margin: var(--s-5) 0; }
   .links { margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--border); }
   .links .eyebrow { margin-bottom: var(--s-3); }

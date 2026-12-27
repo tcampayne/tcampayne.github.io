@@ -1,6 +1,7 @@
 ---
 import CaseStudy from '../../layouts/CaseStudy.astro';
 import MetricCallout from '../../components/MetricCallout.astro';
+import BreakEvenMap from '../../components/BreakEvenMap.astro';
 import LiftVsCost from '../../components/LiftVsCost.astro';
 import WeeklyChart from '../../components/WeeklyChart.astro';
 import { promotion as p, usd, signedUsd } from '../../data/promotion';
@@ -21,6 +22,7 @@ const n = (v: number) => v.toLocaleString('en-US');
     { term: 'Tools', detail: 'PostgreSQL, Python (pandas, statsmodels, EconML), Streamlit, pytest' },
   ]}
   links={[
+    { label: 'Try other discounts', href: '#map' },
     { label: 'Source code', href: p.repo },
     { label: 'Analysis notebook', href: `${p.repo}/blob/main/analysis/02_inference.ipynb` },
     { label: 'Interactive app (optional)', href: p.demo, note: 'Free hosting; may take ~30 seconds to wake.' },
@@ -33,9 +35,9 @@ const n = (v: number) => v.toLocaleString('en-US');
 
   <Fragment slot="lead">
   <div class="metrics">
-    <MetricCallout label="Lift per user" value={signedUsd(p.lift)} interval={`95% CI ${usd(p.ciLow)} to ${usd(p.ciHigh)}`} provenance="simulated">+{p.liftPct}% vs control. True planted effect: {signedUsd(p.trueEffect)}.</MetricCallout>
+    <MetricCallout label="Lift per user" value={signedUsd(p.lift)} interval={`95% CI ${usd(p.ciLow)}–${usd(p.ciHigh)}`} provenance="simulated">+{p.liftPct}% vs control. True planted effect: {signedUsd(p.trueEffect)}.</MetricCallout>
     <MetricCallout label="Discount cost" value={usd(p.cost)} interval="per treated user" provenance="simulated">10% of treated users’ post-period spend.</MetricCallout>
-    <MetricCallout label="Net revenue impact" value={usd(p.net)} interval={`per user · ≈ ${usd(p.netCiLow)} to ${usd(p.netCiHigh)}`} provenance="simulated" tone="neg">Incremental revenue minus discount cost. Not profit: margins aren’t modeled.</MetricCallout>
+    <MetricCallout label="Net revenue impact" value={usd(p.net)} interval={`≈ ${usd(p.netCiLow)} to ${usd(p.netCiHigh)}`} provenance="simulated" tone="neg">Per user: added revenue minus discount cost. Not profit.</MetricCallout>
   </div>
 
   <WeeklyChart />
@@ -48,6 +50,9 @@ const n = (v: number) => v.toLocaleString('en-US');
   <div class="callout">
     <p><strong>Recommendation:</strong> don’t launch a blanket 10% discount. If the goal is growth rather than short-term revenue, test a smaller discount, or one targeted at users whose baseline spend makes the economics work, and measure margin and repeat purchasing, not just revenue.</p>
   </div>
+
+  <p>Would another offer work? Drag the point to set a discount and the sales lift it would need.</p>
+  <div id="map"><BreakEvenMap inStudy /></div>
 
   <h2 id="setup">How the study is set up</h2>
   <p>The public Instacart dataset has orders and products but no prices and no calendar dates, so parts of this study are simulated. Being explicit about which parts is what makes the result trustworthy.</p>
@@ -104,7 +109,7 @@ const n = (v: number) => v.toLocaleString('en-US');
 
   <h2 id="reproduce">Reproduce it</h2>
   <p>The tests recompute every number on this page from the published panel.</p>
-  <pre tabindex="0" role="region" aria-label="Commands to reproduce the analysis"><code>git clone {p.repo}.git
+  <pre tabindex="0" role="region" aria-label="Commands to reproduce the analysis"><code>git clone {p.repo}
 cd targeted-promotion-incrementality-experiment
 python -m pip install -r requirements-dev.txt
 python -m pytest            # recomputes lift, CI, cost and net
@@ -117,3 +122,7 @@ streamlit run app/streamlit_app.py</code></pre>
     <li>Run a power analysis so the next test is sized for the smallest net effect worth acting on.</li>
   </ul>
 </CaseStudy>
+
+<style>
+  #map { margin: var(--s-6) 0 var(--s-8); }
+</style>

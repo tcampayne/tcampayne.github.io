@@ -1,0 +1,46 @@
+---
+// R² values from the dashboard's Drivers view (checked in its tooltips on Dec 27, 2026).
+const fits = [
+  { label: 'Advertising', sales: 36, profit: 30 },
+  { label: 'R&D', sales: 24, profit: 39 },
+  { label: 'Long-term debt', sales: 6, profit: 5 },
+];
+const MAX = 45;
+---
+<figure class="lab lab-ice fit">
+  <figcaption><strong>Ad spend tracks sales. R&D tracks profit.</strong><p>How much of the difference between companies each line item lines up with (R²).</p></figcaption>
+  <div class="cols">
+    {(['sales', 'profit'] as const).map((k) => {
+      const top = Math.max(...fits.map((f) => f[k]));
+      return (
+        <div>
+          <h3>{k === 'sales' ? 'With sales' : 'With profit'}</h3>
+          <dl>
+            {fits.map((f) => (
+              <div class:list={{ top: f[k] === top }}>
+                <dt>{f.label}</dt><dd>{f[k]}%</dd>
+                <dd class="track" aria-hidden="true"><i style={`width:${(f[k] / MAX) * 100}%`}></i></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      );
+    })}
+  </div>
+  <p class="small muted note">Each one is a separate trend line. Large companies spend more on everything, so this shows what moves together, not what causes profit.</p>
+</figure>
+<style>
+  .fit { margin: 0 0 var(--s-6); }
+  figcaption strong { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }
+  figcaption p { margin: var(--s-2) 0 var(--s-5); color: var(--text-muted); font-size: var(--fs-small); }
+  .cols { display: grid; gap: var(--s-6) var(--s-7); }
+  @media (min-width: 640px) { .cols { grid-template-columns: 1fr 1fr; } }
+  dl { margin: 0; display: grid; gap: var(--s-4); }
+  dl div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px var(--s-3); font-size: var(--fs-small); color: var(--text-muted); align-items: baseline; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .top { color: var(--text); } .top dt, .top dd { font-weight: 600; } .top dd:not(.track) { font-size: 1.25rem; line-height: 1; }
+  .track { grid-column: 1 / -1; height: 12px; border-radius: 99px; background: rgb(166 176 195 / .12); }
+  .track i { display: block; height: 100%; border-radius: 99px; background: rgb(166 176 195 / .5); }
+  .top .track i { background: linear-gradient(90deg, #7C9BFF, #A5E8DC); }
+  .note { margin: var(--s-5) 0 0; }
+</style>

@@ -17,16 +17,16 @@ const boxes: Box[] = [
 const b = Object.fromEntries(boxes.map((x) => [x.id, x]));
 const cx = (k: string) => b[k].x + b[k].w / 2;
 const cy = (k: string) => b[k].y + b[k].h / 2;
-type Edge = { d: string; label?: string; lx?: number; ly?: number; dashed?: boolean; anchor?: 'start' | 'middle' };
+type Edge = { d: string; label?: string; lx?: number; ly?: number; dashed?: boolean; anchor?: 'start' | 'middle' | 'end' };
 const edges: Edge[] = [
   { d: `M${cx('form')} ${b.form.y + b.form.h} V${b.ext.y}`, label: 'field labels & types', lx: cx('form') + 8, ly: 126 },
   { d: `M${b.ext.x + b.ext.w} ${cy('ext')} H${b.router.x}` },
   { d: `M${cx('router')} ${b.router.y} V${b.kb.y + b.kb.h}`, label: 'look up', lx: cx('router') + 8, ly: 126 },
   { d: `M${b.router.x + b.router.w} ${cy('router')} H${b.llm.x}`, label: 'AI-eligible only', lx: 565, ly: 172, anchor: 'middle' },
   { d: `M${cx('llm')} ${b.llm.y + b.llm.h} V${b.val.y}` },
-  { d: `M${b.val.x} ${cy('val')} L${b.router.x + b.router.w - 40} ${b.router.y + b.router.h}`, label: 'answer or abstain', lx: 565, ly: 248, anchor: 'middle' },
+  { d: `M${b.val.x} ${cy('val')} H565 V200 H${b.router.x + b.router.w}`, label: 'answer or abstain', lx: 557, ly: 246, anchor: 'end' },
   { d: `M${cx('ext')} ${b.ext.y + b.ext.h} V${b.review.y}`, label: 'filled, with provenance', lx: cx('ext') + 8, ly: 246 },
-  { d: `M${b.review.x + b.review.w} ${cy('review')} H${b.eval.x}`, label: 'outcomes only', lx: 270, ly: 324, anchor: 'middle', dashed: true },
+  { d: `M${b.review.x + b.review.w} ${cy('review')} H${b.eval.x}`, label: 'outcomes', lx: 270, ly: 292, anchor: 'middle', dashed: true },
 ];
 ---
 <figure class={`diagram ${compact ? 'compact' : ''}`}>
@@ -51,7 +51,7 @@ const edges: Edge[] = [
   )}
 </figure>
 <style>
-  .diagram { margin: var(--s-6) 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-4); background: var(--surface); }
+  .diagram { margin: var(--s-6) 0; border: 1px solid rgb(166 176 195 / .16); border-radius: var(--r-lg); padding: var(--s-4); background: var(--surface); }
   .diagram.compact { margin: 0; border: 0; padding: var(--s-3); background: transparent; }
   svg { width: 100%; height: auto; font-family: var(--font-sans); }
   .box { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1; }

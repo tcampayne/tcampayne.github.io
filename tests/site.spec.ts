@@ -144,7 +144,7 @@ test('case-study mobile order: findings and visuals come before the key-facts pa
   }
 });
 
-test('LibTech follows the featured work and Costco is reachable as additional work', async ({ page }) => {
+test('all five projects are listed and Costco is reachable', async ({ page }) => {
   await page.goto('/#work');
   await expect(page.locator('#work article h3 a')).toHaveText([
     'Promotion Incrementality',
@@ -153,14 +153,12 @@ test('LibTech follows the featured work and Costco is reachable as additional wo
     'LibTech Semester Access',
     'Costco Meal Prep Strategy',
   ]);
-  await expect(page.locator('.more-work article')).toHaveCount(1);
   const costco = page.getByRole('link', { name: /Costco Meal Prep Strategy/ });
   await expect(costco).toHaveCount(1);
   await costco.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would make a Costco meal-prep launch viable?');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Costco Meal Prep Strategy');
-  await page.getByRole('link', { name: 'All work' }).click();
-  await page.getByRole('link', { name: 'LibTech Semester Access' }).click();
+  await page.getByRole('link', { name: /Previous.*LibTech/ }).click();
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /FP&A Profitability Dashboard/ })).toBeVisible();
 });
 
@@ -256,6 +254,31 @@ test('new case studies link to accessible evidence and serve their social previe
     expect(response.ok()).toBeTruthy();
     expect(response.headers()['content-type']).toContain('image/png');
   }
+});
+
+test('Promotion page includes the break-even map without a link to itself', async ({ page }) => {
+  await page.goto('/projects/promotion-incrementality/');
+  const map = page.getByRole('region', { name: 'Would this discount pay for itself?' });
+  await expect(map.locator('[data-net]')).toHaveText('−$9.29');
+  await expect(map.getByRole('link')).toHaveCount(0);
+});
+
+test('Copilot demo answers only from confirmed facts, keeps edits and leaves the rest to the person', async ({ page }) => {
+  await page.goto('/projects/application-copilot/');
+  const demo = page.getByRole('region', { name: 'Try the copilot' });
+  const snow = demo.getByLabel('Do you have experience with Snowflake?');
+  await demo.getByRole('button', { name: 'Fill the form' }).click();
+  await expect(demo.getByLabel(/Which tools/)).toHaveValue('Tableau');
+  await expect(snow).toHaveValue('');
+  await expect(demo.getByRole('status')).toHaveText('2 filled by the copilot. 4 need you.');
+  await demo.getByRole('checkbox', { name: 'Snowflake' }).check();
+  await expect(snow).toHaveValue('Yes');
+  await snow.fill('A little');
+  await demo.getByRole('button', { name: 'Fill the form' }).click();
+  await expect(snow).toHaveValue('A little');
+  await expect(demo.getByLabel('Typed signature')).toHaveValue('');
+  const axe = await new AxeBuilder({ page }).include('.demo').analyze();
+  expect(axe.violations.map((v) => v.id)).toEqual([]);
 });
 
 test('FP&A links to the live Tableau dashboard and states no unverified-source restriction', async ({ page }) => {

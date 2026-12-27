@@ -12,7 +12,6 @@ export interface Project {
   tools: string[];
   // Draft projects build locally for review but are excluded from navigation until approved.
   publish: boolean;
-  featured?: boolean;
 }
 
 // Order = reading order on the home page and prev/next navigation.
@@ -42,10 +41,10 @@ export const projects: Project[] = [
   {
     slug: 'fpa-dashboard',
     name: 'FP&A Profitability Dashboard',
-    title: 'Where do profits come from across industries?',
+    title: 'Which spending moves with profit?',
     eyebrow: 'Business intelligence & strategy',
     summary:
-      'A two-view Tableau dashboard for seeing where profit comes from: revenue, margin, R&D and advertising spend compared across companies and industries, fiscal years 2000–2023.',
+      'A two-view Tableau dashboard covering two decades of public-company financials. Advertising is the closest match for sales, while R&D is the closest match for profit.',
     provenance: [],
     tools: ['Tableau', 'LOD expressions', 'Excel'],
     publish: true,
@@ -71,9 +70,7 @@ export const projects: Project[] = [
     provenance: ['group', 'projected'],
     tools: ['Python', 'Excel', 'Competitive analysis', 'Discounted cash flow'],
     publish: true,
-    featured: false,
   },
 ];
 
 export const published = projects.filter((p) => p.publish);
-export const featured = published.filter((p) => p.featured !== false);

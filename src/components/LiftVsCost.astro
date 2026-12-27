@@ -45,7 +45,7 @@ const rowY = 96;
   </details>
 </figure>
 <style>
-  .chart { margin: 0; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--s-5); background: var(--surface); }
+  .chart { margin: 0; border: 1px solid rgb(166 176 195 / .16); border-radius: var(--r-lg); padding: var(--s-5); background: var(--surface); }
   svg { width: 100%; height: auto; overflow: visible; font-family: var(--font-sans); }
   .grid { stroke: var(--border); stroke-width: 1; }
   .tick, .axis, .rowsub { fill: var(--text-subtle); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -60,4 +60,6 @@ const rowY = 96;
   details { margin-top: var(--s-4); font-size: var(--fs-small); }
   summary { cursor: pointer; color: var(--accent); font-weight: 500; min-height: 32px; display: inline-flex; align-items: center; }
   table { margin-top: var(--s-3); }
+  /* The drawing shrinks on phones, so its text is set larger. */
+  @media (max-width: 480px) { figure:not(.compact) > svg text { font-size: 19px; } .rowsub { transform: translateY(5px); } .axis { transform: translateY(7px); } }
 </style>

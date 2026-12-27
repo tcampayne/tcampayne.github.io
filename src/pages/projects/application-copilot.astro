@@ -1,5 +1,6 @@
 ---
 import CaseStudy from '../../layouts/CaseStudy.astro';
+import CopilotDemo from '../../components/CopilotDemo.astro';
 import CopilotDiagram from '../../components/CopilotDiagram.astro';
 // The tool's code is private. This page shows no code, identifiers, metrics or real data.
 // The example form and candidate are fictional.
@@ -23,6 +24,7 @@ const capabilities = [
     { term: 'Tools', detail: 'Python, LLM structured output, schema validation, browser extension, pytest' },
   ]}
   links={[
+    { label: 'Try the demo', href: '#demo' },
     { label: 'Architecture', href: '#architecture' },
     { label: 'Evaluation framework', href: '#evaluation' },
   ]}
@@ -33,6 +35,7 @@ const capabilities = [
   </Fragment>
 
   <Fragment slot="lead">
+    <div id="demo"><CopilotDemo /></div>
     <ul class="caps" aria-label="Core capabilities">
       {capabilities.map((c) => (
         <li><a href={c.href}><span class="cap-name">{c.name}</span><span class="cap-line">{c.line}</span></a></li>
@@ -107,11 +110,11 @@ const capabilities = [
   <h2 id="next">What I’d do next</h2>
   <ul>
     <li>Report held-out accuracy, abstention rate and the share of fields the person corrected.</li>
-    <li>Build a small public demo on a fictional form to show the review states interactively.</li>
   </ul>
 </CaseStudy>
 
 <style>
+  #demo { margin-bottom: var(--s-7); }
   .caps { list-style: none; padding: 0; margin: 0 0 var(--s-2); display: grid; gap: var(--s-3); }
   @media (min-width: 640px) { .caps { grid-template-columns: 1fr 1fr; } }
   .caps li { margin: 0; }

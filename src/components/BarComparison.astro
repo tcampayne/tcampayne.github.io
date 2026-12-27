@@ -39,15 +39,15 @@ const zero = position(0);
   </dl>
 </figure>
 <style>
-  .bar-comparison { margin: 0; padding: clamp(16px, 3vw, 24px); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .bar-comparison { margin: 0; padding: clamp(16px, 3vw, 24px); border: 1px solid rgb(166 176 195 / .16); border-radius: var(--r-lg); background: var(--surface); }
   figcaption { margin-bottom: var(--s-5); color: var(--text); }
   figcaption strong { display: block; line-height: 1.35; font-size: 1.125rem; }
   figcaption :global(p) { margin: var(--s-2) 0 0; color: var(--text-muted); font-size: var(--fs-small); }
   dl { display: grid; gap: var(--s-4); margin: 0; }
   .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: var(--s-2); align-items: baseline; }
   dt, dd { font-size: var(--fs-small); line-height: 1.4; }
-  dd { margin: 0; font-family: var(--font-mono); color: var(--text); font-weight: 500; white-space: nowrap; }
-  .track { grid-column: 1 / -1; position: relative; height: 10px; background: var(--surface-2); border-radius: 3px; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 500; white-space: nowrap; }
+  .track { grid-column: 1 / -1; position: relative; height: 10px; background: var(--surface-2); border-radius: 99px; }
   .track.centered::after { content: ''; position: absolute; inset-block: -2px; inset-inline-start: var(--zero); border-inline-start: 1px solid var(--text-subtle); }
   .bar { position: absolute; inset-block: 0; inset-inline-start: var(--start); width: var(--length); border-radius: inherit; background: var(--accent); }
   .bar.secondary { background: var(--text-subtle); }

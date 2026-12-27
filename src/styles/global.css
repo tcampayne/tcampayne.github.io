@@ -88,6 +88,7 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border: 0; bo
 /* Interactive panels: a dark window with coloured light behind it. */
 .lab { position: relative; padding: clamp(18px, 3vw, 28px); border: 1px solid rgb(255 255 255 / .16); border-radius: var(--r-lg); background: rgb(13 16 34 / .92); }
 .lab::before { content: ''; position: absolute; z-index: -1; inset: -6px 5% -14px; border-radius: 40px; filter: blur(36px); opacity: .34; background: linear-gradient(115deg, #7A6BFF, #FF9E7A); }
+.lab-ice::before { background: linear-gradient(115deg, #7C9BFF, #A5E8DC); }
 .lab-mint::before { background: linear-gradient(115deg, #4C7DFF, #5FD6AE); }
 .lab h3 { margin: 0 0 var(--s-2) !important; font-size: 1.25rem; }
 .lab label > span { font-size: var(--fs-small); }

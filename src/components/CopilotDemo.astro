@@ -1,0 +1,100 @@
+---
+// Simplified, rules-only simulation of the routing described on this page. No AI model runs, nothing is sent.
+const facts = [['Tableau', true], ['Power BI', false], ['Snowflake', false]] as const;
+const fields = [
+  { id: 'name', q: 'Full name' },
+  { id: 'tools', q: 'Which tools have you used? (Tableau, Looker, Power BI)' },
+  { id: 'snow', q: 'Do you have experience with Snowflake?' },
+  { id: 'auth', q: 'Are you legally authorized to work?' },
+  { id: 'pay', q: 'Desired salary' },
+  { id: 'sign', q: 'Typed signature' },
+];
+---
+<section class="lab demo" aria-labelledby="demo-h">
+  <h3 id="demo-h">Try the copilot</h3>
+  <p class="small muted">Choose what this made-up candidate has confirmed, then let the copilot fill the form.</p>
+  <fieldset>
+    <legend>Confirmed facts</legend>
+    {facts.map(([f, on]) => <label><input type="checkbox" value={f} checked={on} autocomplete="off" /><span>{f}</span></label>)}
+  </fieldset>
+  <div class="form" role="group" aria-label="Fictional application to Acme Careers">
+    {fields.map((f) => (
+      <div class="f" data-f={f.id}>
+        <label for={`d-${f.id}`}>{f.q}</label>
+        <input type="text" id={`d-${f.id}`} aria-describedby={`t-${f.id}`} autocomplete="off" data-1p-ignore data-lpignore="true" />
+        <p class="tag" id={`t-${f.id}`}></p>
+      </div>
+    ))}
+  </div>
+  <div class="actions">
+    <button type="button" class="btn btn-primary" data-fill>Fill the form</button>
+    <button type="button" class="btn btn-secondary" data-submit>Submit</button>
+    <button type="button" class="clear" data-clear>Start over</button>
+  </div>
+  <p class="status" role="status" data-status>Nothing filled yet.</p>
+  <p class="small muted note">A simplified simulation of the routing rules. It runs in your browser, calls no AI model and sends nothing.</p>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('.demo')!;
+  const checks = [...root.querySelectorAll<HTMLInputElement>('fieldset input')];
+  const status = root.querySelector('[data-status]')!;
+  const rows = [...root.querySelectorAll<HTMLElement>('[data-f]')].map((el) => ({ el, id: el.dataset.f!, input: el.querySelector('input')!, tag: el.querySelector('.tag')! }));
+  type Result = { value: string; state: 'rule' | 'ai' | 'you'; why: string };
+  let filled = false;
+  const has = (f: string) => checks.some((c) => c.value === f && c.checked);
+
+  function route(id: string): Result {
+    if (id === 'name') return { value: 'Jordan Example', state: 'rule', why: 'From the saved profile' };
+    if (id === 'tools') {
+      const tools = ['Tableau', 'Power BI'].filter(has);
+      return tools.length ? { value: tools.join(', '), state: 'ai', why: 'AI chose from confirmed facts' } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
+    }
+    if (id === 'snow') return has('Snowflake') ? { value: 'Yes', state: 'ai', why: 'AI chose from confirmed facts' } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
+    return { value: '', state: 'you', why: 'Needs you: never goes to AI' };
+  }
+  function show(r: (typeof rows)[number], state: string, why: string) { r.el.dataset.state = state; r.tag.textContent = why; }
+  function fill() {
+    filled = true;
+    for (const r of rows) {
+      if (r.el.dataset.state === 'locked') continue; // never overwrite the person
+      const { value, state, why } = route(r.id);
+      r.input.value = value; show(r, state, why);
+    }
+    count();
+  }
+  function count() {
+    const n = (...s: string[]) => rows.filter((r) => s.includes(r.el.dataset.state ?? '')).length;
+    status.textContent = `${n('rule', 'ai')} filled by the copilot. ${n('you')} need${n('you') === 1 ? 's' : ''} you.${n('locked') ? ` ${n('locked')} locked because you typed there.` : ''}`;
+  }
+  rows.forEach((r) => r.input.addEventListener('input', () => { show(r, 'locked', 'Yours: the copilot won’t change it'); count(); }));
+  checks.forEach((c) => c.addEventListener('change', () => { if (filled) fill(); }));
+  root.querySelector('[data-fill]')!.addEventListener('click', fill);
+  root.querySelector('[data-submit]')!.addEventListener('click', () => { status.textContent = 'You pressed Submit. The copilot never does. This is a demo, so nothing was sent.'; });
+  root.querySelector('[data-clear]')!.addEventListener('click', () => {
+    filled = false;
+    rows.forEach((r) => { r.input.value = ''; show(r, '', ''); });
+    status.textContent = 'Nothing filled yet.';
+  });
+</script>
+<style>
+  fieldset { border: 0; margin: var(--s-4) 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  legend { float: left; padding: 0; margin-right: var(--s-2); font-size: var(--fs-small); font-weight: 600; }
+  fieldset label { position: relative; cursor: pointer; }
+  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  fieldset span { display: block; padding: 6px 14px; border: 1px solid rgb(166 176 195 / .3); border-radius: 99px; color: var(--text-muted); }
+  fieldset span::before { content: '+ '; } fieldset input:checked + span::before { content: '✓ '; }
+  fieldset input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+  fieldset input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .form { display: grid; gap: var(--s-4) var(--s-5); padding: clamp(16px, 2.5vw, 24px); border: 1px solid rgb(166 176 195 / .16); border-radius: var(--r-md); background: rgb(166 176 195 / .05); }
+  @media (min-width: 640px) { .form { grid-template-columns: 1fr 1fr; align-items: end; } }
+  .f label { display: block; margin-bottom: 6px; font-size: var(--fs-small); line-height: 1.4; }
+  .f input { width: 100%; min-height: 44px; padding: 0 var(--s-3); border: 1.5px solid var(--border-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--text); font: inherit; transition: border-color 200ms; }
+  .tag { min-height: 1.5em; margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); }
+  .f:is([data-state='rule'], [data-state='ai']) input { border-color: var(--accent); }
+  .f:is([data-state='rule'], [data-state='ai']) .tag { color: var(--accent); }
+  .f[data-state='you'] input { border: 1.5px dashed var(--sim); } .f[data-state='you'] .tag { color: var(--sim); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-4); }
+  .clear { min-height: 38px; border: 0; background: none; color: var(--accent); font: inherit; font-size: var(--fs-small); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+  .status { min-height: 3em; margin: var(--s-4) 0 0; font-weight: 600; line-height: 1.5; }
+  .note { margin: var(--s-2) 0 0; }
+</style>

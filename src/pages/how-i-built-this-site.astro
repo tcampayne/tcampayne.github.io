@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Ambient from '../components/Ambient.astro';
+import { site } from '../data/site';
+---
+<Base title="How I built this site" description="Explore the WebGL shader behind the homepage, the math in the interactive charts and the checks that keep the portfolio accessible.">
+  <article class="container build">
+    <a class="small" href="/">← Portfolio</a>
+    <h1>How I built this site</h1>
+    <p>I built the portfolio with Astro and TypeScript. Astro generates static pages for GitHub Pages. The browser handles the parts you can change, from the light behind my name to the assumptions in a financial model.</p>
+
+    <h2>Inside the liquid glass</h2>
+    <p>Switch views to see the same animation at three points in the WebGL shader. Pause it to compare the shapes in a single frame.</p>
+    <figure>
+      <div class="glass"><Ambient demo /></div>
+      <fieldset data-stages hidden>
+        <legend class="sr-only">Shader view</legend>
+        {['Density', 'Surface', 'Glass'].map((label, i) => (
+          <label>
+            <input type="radio" name="stage" value={[1, 2, 0][i]} checked={i === 2} autocomplete="off" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <figcaption class="small muted">
+        <span class="density">Each drop adds a soft patch of brightness. Where patches overlap, their values add up and form a bridge.</span>
+        <span class="surface">Color encodes the direction the surface faces. The slope changes most around the edges, where reflections catch the light.</span>
+        <span class="finished">A soft outer glow and a narrow reflection along the inner edge give the moving shapes their glassy depth.</span>
+      </figcaption>
+    </figure>
+    <p>The canvas renders at 640 pixels on its longest side. The browser scales it up, which suits the soft edges and keeps the number of pixels shaded per frame predictable. Drawing stops when the tab is hidden. With reduced motion enabled, the shader renders a still frame.</p>
+
+    <h2>What changes when you move a slider?</h2>
+    <p>In the <a href="/projects/promotion-incrementality/#map-h">discount calculator</a>, dragging a point and moving the keyboard sliders update the same calculation. The map also sends the result to the background, which warms as the modeled revenue impact turns positive.</p>
+    <p>Imagine a customer who normally spends $100. At 10% off, every dollar of sales brings in 90 cents. Matching the original $100 takes $111.11 in sales before the discount. That’s why the break-even curve passes through a lift of about 11.1% at 10% off.</p>
+    <p>For the <a href="/projects/trader-joes/#explore">parking survey</a>, the chart, dot counts and comparison table all read from the same five rows of aggregate data. You can see how a 100% result can come from just three people.</p>
+
+    <h2>How I check the work</h2>
+    <p>I use Astro’s type checker and production build, then check the rendered pages. The Playwright suite covers keyboard interaction, navigation and narrow screens. One test moves the discount to zero and checks that the result returns to the estimated $28.50 lift per user.</p>
+    <p>Automated accessibility checks use axe. I also review the charts at phone and desktop widths to catch crowded labels and check that results are readable without relying on color.</p>
+    <p class="small muted">I used Codex and Claude Code to help implement and test the site.</p>
+    <a href={site.links.source}>View the site source on GitHub ↗</a>
+  </article>
+</Base>
+<style>
+  .build { max-width: 49rem; padding-top: var(--s-7); }
+  h1 { margin: var(--s-4) 0 var(--s-5); }
+  h2 { margin: var(--s-7) 0 var(--s-3); font-size: clamp(1.4rem, 4vw, 2rem); }
+  figure { margin: var(--s-5) 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .glass { position: relative; aspect-ratio: 2.3; min-height: 180px; background: radial-gradient(ellipse at top right, #382970, var(--bg)); }
+  fieldset:not([hidden]) { display: flex; gap: 4px; margin: var(--s-4) var(--s-3) 0; padding: 0; border: 0; }
+  label { position: relative; flex: 1; }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label span { display: block; padding: 10px 0; border-radius: 24px; text-align: center; font-size: .875rem; }
+  input:checked + span { background: var(--accent); color: var(--bg); font-weight: 600; }
+  input:focus-visible + span { outline: 2px solid white; outline-offset: 2px; }
+  figcaption { padding: var(--s-4) var(--s-5); min-height: 6em; }
+  .density, .surface, figure:has(input:checked:not([value="0"])) .finished { display: none; }
+  figure:has(input[value="1"]:checked) .density, figure:has(input[value="2"]:checked) .surface { display: inline; }
+</style>

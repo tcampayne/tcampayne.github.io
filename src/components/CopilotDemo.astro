@@ -12,7 +12,7 @@ const fields = [
 ---
 <section class="lab demo" aria-labelledby="demo-h">
   <h3 id="demo-h">Try the copilot</h3>
-  <p class="small muted">Choose what this made-up candidate has confirmed, then let the copilot fill the form.</p>
+  <p class="small muted">Choose the fictional candidate’s confirmed facts to see how the copilot would fill the form.</p>
   <fieldset>
     <legend>Confirmed facts</legend>
     {facts.map(([f, on]) => <label><input type="checkbox" value={f} checked={on} autocomplete="off" /><span>{f}</span></label>)}
@@ -40,6 +40,7 @@ const fields = [
   const status = root.querySelector('[data-status]')!;
   const rows = [...root.querySelectorAll<HTMLElement>('[data-f]')].map((el) => ({ el, id: el.dataset.f!, input: el.querySelector('input')!, tag: el.querySelector('.tag')! }));
   type Result = { value: string; state: 'rule' | 'ai' | 'you'; why: string };
+  const simulated = 'Simulated AI selection from confirmed facts';
   let filled = false;
   const has = (f: string) => checks.some((c) => c.value === f && c.checked);
 
@@ -47,9 +48,9 @@ const fields = [
     if (id === 'name') return { value: 'Jordan Example', state: 'rule', why: 'From the saved profile' };
     if (id === 'tools') {
       const tools = ['Tableau', 'Power BI'].filter(has);
-      return tools.length ? { value: tools.join(', '), state: 'ai', why: 'AI chose from confirmed facts' } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
+      return tools.length ? { value: tools.join(', '), state: 'ai', why: simulated } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
     }
-    if (id === 'snow') return has('Snowflake') ? { value: 'Yes', state: 'ai', why: 'AI chose from confirmed facts' } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
+    if (id === 'snow') return has('Snowflake') ? { value: 'Yes', state: 'ai', why: simulated } : { value: '', state: 'you', why: 'Needs you: no confirmed fact' };
     return { value: '', state: 'you', why: 'Needs you: never goes to AI' };
   }
   function show(r: (typeof rows)[number], state: string, why: string) { r.el.dataset.state = state; r.tag.textContent = why; }
@@ -72,6 +73,7 @@ const fields = [
   root.querySelector('[data-submit]')!.addEventListener('click', () => { status.textContent = 'You pressed Submit. The copilot never does. This is a demo, so nothing was sent.'; });
   root.querySelector('[data-clear]')!.addEventListener('click', () => {
     filled = false;
+    checks.forEach((input) => { input.checked = input.defaultChecked; });
     rows.forEach((r) => { r.input.value = ''; show(r, '', ''); });
     status.textContent = 'Nothing filled yet.';
   });

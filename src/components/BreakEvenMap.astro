@@ -1,4 +1,5 @@
 ---
+import Badge from './Badge.astro';
 import { promotion as p, signedUsd } from '../data/promotion';
 // Net revenue per user = lift - discount cost, the same rule as the published study:
 //   cost = discount x treated revenue, where treated revenue = baseline x (1 + lift).
@@ -30,20 +31,28 @@ const top = (l: number) => (1 - l / L_MAX) * 100;
 const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
 ---
 <section class="map" aria-labelledby="map-h" data-base={base} data-study={studyLift}>
-  <H2 id="map-h">Would this discount pay for itself?</H2>
-  <p class="verdict"><strong data-net>{signedUsd(p.net)}</strong> <span>per user, <span data-word>so it loses money</span></span></p>
+  <div class="map-head">
+    <H2 id="map-h">Would this discount pay for itself?</H2>
+    <Badge kind="simulated" />
+  </div>
+  <p class="verdict"><strong data-net>{signedUsd(p.net)}</strong> <span>net revenue impact per user</span></p>
 
-  <div class="plot-wrap">
-    <div class="plot" style={start} data-plot aria-hidden="true">
+  <div class="plot-wrap" aria-hidden="true">
+    <div class="axis axis-y">
+      <span class="axis-title">Sales lift</span>
+      <span>{L_MAX}%</span><span>0%</span>
+    </div>
+    <div class="plot" style={start} data-plot>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><g class="field" set:html={field} /><path d={curve} class="even" /></svg>
-      <span class="zone pays">Pays off</span>
-      <span class="zone loses">Loses money</span>
+      <span class="zone pays">Above break-even</span>
+      <span class="zone loses">Below break-even</span>
       <span class="ci" style={`left:50%;top:${top((p.ciHigh / base) * 100)}%;height:${((p.ciHigh - p.ciLow) / base) * 100 / L_MAX * 100}%`}></span>
       <span class="study" style={`left:50%;top:${top(studyLift)}%`}></span>
-      <span class="study-l" style={`left:50%;top:${top(studyLift)}%`}>My study’s result</span>
+      <span class="study-l" style={`left:50%;top:${top(studyLift)}%`}>Study estimate</span>
       <span class="hair v"></span><span class="hair h"></span>
       <span class="point"></span>
     </div>
+    <div class="axis axis-x"><span>0%</span><span class="axis-title">Discount</span><span>{D_MAX}%</span></div>
   </div>
 
   <div class="controls">
@@ -53,7 +62,7 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
       <input type="range" min="0" max={L_MAX} step="0.1" value="8.2" data-l autocomplete="off" /></label>
   </div>
   <p class="need"><span data-need>A 10% discount needs an 11.1% lift to break even.</span> <button type="button" data-reset hidden>Back to my result</button></p>
-  <p class="note">Simulated outcome: public Instacart orders with simulated prices and a planted effect. I tested 10% off only; every other point is arithmetic on the same ${base} baseline. This is revenue after discount cost, not profit.{!inStudy && <> <a href="/projects/promotion-incrementality/">Read the study</a></>}</p>
+  <p class="note">The study simulated a 10% discount on public Instacart orders with modeled prices. Other points use the same ${base} baseline per user. Net revenue here excludes costs beyond the discount.{!inStudy && <> <a href="/projects/promotion-incrementality/">Read the study</a></>}</p>
 </section>
 
 <script>
@@ -73,7 +82,6 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
     const word = net > 0 ? 'so it pays for itself' : net < 0 ? 'so it loses money' : 'so it breaks even';
     root.classList.toggle('gaining', net > 0);
     $('[data-net]').textContent = money;
-    $('[data-word]').textContent = word;
     $('[data-dout]').textContent = pct(disc);
     $('[data-lout]').textContent = pct(Number(l.value));
     const need = pct((disc / (100 - disc)) * 100);
@@ -104,10 +112,19 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
   .map::before, .map::after { content: ''; position: absolute; z-index: -1; inset: -14px 4% -18px; border-radius: 40px; filter: blur(38px); background: linear-gradient(115deg, #3D6BFF, #7A4DFF 45%, #C065FF 75%, #FF9E7A); opacity: .6; transition: opacity 900ms ease; }
   .map::after { background: linear-gradient(115deg, #FF7A59, #FFB37A 55%, #FF6FA5); opacity: 0; }
   .map.gaining::before { opacity: .15; } .map.gaining::after { opacity: .6; }
+  .map-head { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-3); align-items: center; justify-content: space-between; }
   h2, h3 { margin: 0 !important; font-size: 1.125rem; font-weight: 600; letter-spacing: -0.01em; }
-  .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: var(--s-1) 0 var(--s-4); font-size: 1.0625rem; }
+  .verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-3); margin: var(--s-2) 0 var(--s-4); font-size: var(--fs-small); }
   .verdict strong { font-size: clamp(2.25rem, 1.6rem + 2vw, 3.25rem); line-height: 1.1; font-weight: 600; letter-spacing: -0.035em; transition: color 400ms; font-variant-numeric: tabular-nums; }
   .gaining .verdict strong { color: var(--gain); }
+  .plot-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); }
+  .axis { color: var(--text-muted); font-size: 0.75rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .axis-title { color: var(--text); font-weight: 600; }
+  .axis-y { display: grid; grid-template: 1fr 1fr / auto auto; align-items: start; gap: 0 4px; text-align: right; }
+  .axis-y .axis-title { grid-area: 1 / 1 / 3 / 2; align-self: center; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .axis-y span:nth-child(2) { grid-area: 1 / 2; }
+  .axis-y span:last-child { grid-area: 2 / 2; align-self: end; }
+  .axis-x { grid-column: 2; display: flex; justify-content: space-between; }
   .plot { position: relative; aspect-ratio: 26 / 15; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .plot:active { cursor: grabbing; }
   .plot > * { pointer-events: none; }
@@ -118,12 +135,12 @@ const start = `--px:${(10 / D_MAX) * 100}%;--py:${top(studyLift)}%`;
   @keyframes dot-in { from { opacity: 0; } }
   .even { fill: none; stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   .plot span { position: absolute; }
-  .zone, .study-l { font-size: 0.8125rem; font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 99px; white-space: nowrap; }
+  .zone, .study-l { font-size: clamp(0.6875rem, 1.2vw, 0.8125rem); font-weight: 600; line-height: 1; padding: 5px 8px; border-radius: 99px; white-space: nowrap; }
   .zone.pays { left: 8%; top: 10%; background: var(--gain); color: var(--bg); }
   .zone.loses { right: 3%; top: 46%; background: #34307A; color: var(--text); }
   .ci { width: 2px; margin-left: -1px; background: #fff; }
   .study { width: 14px; height: 14px; margin: -7px; border-radius: 50%; background: var(--bg); border: 3px solid #fff; }
-  .study-l { z-index: 1; margin: 20px 0 0 0; transform: translateX(-50%); background: #fff; color: var(--bg); }
+  .study-l { z-index: 1; margin: 16px 0 0; transform: translateX(-50%); background: #fff; color: var(--bg); }
   .hair { background: rgb(255 255 255 / .55); }
   .hair.v { left: var(--px); top: var(--py); bottom: 0; width: 1px; }
   .hair.h { top: var(--py); left: 0; width: var(--px); height: 1px; }

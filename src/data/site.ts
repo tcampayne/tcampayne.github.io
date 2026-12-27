@@ -7,8 +7,6 @@ export const site = {
     'Portfolio of Tristen Campayne: experiment analysis, decision dashboards and a human-reviewed AI workflow, with code, methods and limitations.',
   eyebrow: 'Data Science · Product · Applied AI',
   headline: 'I turn complex data into better product and business decisions.',
-  lede:
-    'My work spans machine learning, causal inference, experimentation and applied AI, with a focus on translating technical insights into measurable business outcomes.',
   education: 'BSBA, Marketing · University of Central Florida · December 2026',
   links: {
     linkedin: 'https://www.linkedin.com/in/tristen-campayne/',

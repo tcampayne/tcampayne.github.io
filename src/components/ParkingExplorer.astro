@@ -1,0 +1,72 @@
+---
+import { parkingTimes, parkingSample } from '../data/trader-joes';
+const totalLeft = parkingTimes.reduce((sum, row) => sum + row.left, 0);
+---
+<section class="lab explorer" aria-labelledby="explore">
+  <h3 id="explore">Who had left without shopping?</h3>
+  <p>Choose a typical parking time to see how many people in that group had ever left because of parking.</p>
+  <fieldset>
+    <legend class="sr-only">Typical time to find parking</legend>
+    {parkingTimes.map(({ label }, i) => (
+      <label>
+        <input type="radio" name="parking-time" checked={i === 2} autocomplete="off" />
+        <span>{label}</span>
+      </label>
+    ))}
+  </fieldset>
+  <div aria-live="polite">
+    {parkingTimes.map(({ count, left, label }, i) => (
+      <div class="result" hidden={i !== 2}>
+        <p><strong>{left} of {count}</strong> in the {label.toLowerCase()} group had left at least once ({Math.round(left / count * 100)}%).</p>
+        <div class="dots" aria-hidden="true">
+          {Array.from({ length: count }, (_, index) => <i class:list={{ left: index < left }} />)}
+        </div>
+        <div class="key"><span><i class="left"></i>Left at least once · {left}</span><span><i></i>Never left · {count - left}</span></div>
+        {count < 6 && <p class="small">This group has only {count} people. One different answer would change the rate by {Math.round(100 / count)} percentage points.</p>}
+      </div>
+    ))}
+  </div>
+  <p class="small muted">Each dot represents one respondent. Across all five groups, {totalLeft} of {parkingSample} reported leaving at least once.</p>
+  <details>
+    <summary>Compare all five groups</summary>
+    <table>
+      <thead><tr><th scope="col">Minutes</th><th scope="col">Ever left</th><th scope="col">Total</th><th scope="col">Share</th></tr></thead>
+      <tbody>
+        {parkingTimes.map(({ tick, left, count }) => (
+          <tr><th scope="row">{tick}</th><td>{left}</td><td>{count}</td><td>{Math.round(100 * left / count)}%</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</section>
+<script>
+  const explorer = document.querySelector('.explorer')!;
+  const choices = explorer.querySelectorAll<HTMLInputElement>('input');
+  const results = explorer.querySelectorAll<HTMLElement>('.result');
+  function showGroup() {
+    results.forEach((result, i) => { result.hidden = !choices[i].checked; });
+  }
+  explorer.addEventListener('change', showGroup);
+  showGroup();
+</script>
+<style>
+  #explore { scroll-margin-top: 80px; }
+  .explorer { margin-block: var(--s-6); }
+  .explorer::before { background: linear-gradient(110deg,#ffc286,#7bb8a2); }
+  .explorer p { font-size: var(--fs-small); }
+  fieldset, .key { display: flex; flex-wrap: wrap; gap: 8px; border: 0; margin: 0 0 var(--s-4); padding: 0; }
+  label { position: relative; }
+  input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  label span { display: block; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 30px; font-size: .875rem; }
+  input:checked + span { background: #ffd3a1; border-color: #ffd3a1; color: var(--bg); }
+  input:focus-visible + span { outline: 2px solid white; outline-offset: 3px; }
+  strong { display: block; font-size: 2rem; color: #ffd3a1; letter-spacing: -.03em; }
+  .dots { display: grid; grid-template-columns: repeat(13, 1fr); gap: 6px; max-width: 350px; margin-bottom: var(--s-4); }
+  i { display: block; aspect-ratio: 1; border-radius: 50%; background: #8199be; }
+  .left { background: #ffd3a1; }
+  .key { gap: 8px 20px; font-size: .8125rem; }
+  .key i { display: inline-block; width: 10px; margin-right: 6px; }
+  summary { cursor: pointer; color: var(--accent); font-size: var(--fs-small); }
+  th, td { padding-inline: 2px; font-size: .8125rem; text-align: right; }
+  th:first-child { text-align: left; }
+</style>

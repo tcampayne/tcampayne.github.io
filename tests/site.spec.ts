@@ -7,8 +7,9 @@ const projectPages = [
   '/projects/fpa-dashboard/',
   '/projects/libtech-conjoint/',
   '/projects/costco-meal-prep/',
+  '/projects/trader-joes/',
 ];
-const pages = ['/', ...projectPages, '/404.html'];
+const pages = ['/', ...projectPages, '/how-i-built-this-site/', '/404.html'];
 
 for (const path of pages) {
   test.describe(path, () => {
@@ -144,7 +145,7 @@ test('case-study mobile order: findings and visuals come before the key-facts pa
   }
 });
 
-test('all five projects are listed and Costco is reachable', async ({ page }) => {
+test('all six projects are listed and Costco links to the shopper research case', async ({ page }) => {
   await page.goto('/#work');
   await expect(page.locator('#work article h3 a')).toHaveText([
     'Promotion Incrementality',
@@ -152,12 +153,14 @@ test('all five projects are listed and Costco is reachable', async ({ page }) =>
     'FP&A Profitability Dashboard',
     'LibTech Semester Access',
     'Costco Meal Prep Strategy',
+    'Trader Joe’s Shopper Access',
   ]);
   const costco = page.getByRole('link', { name: /Costco Meal Prep Strategy/ });
   await expect(costco).toHaveCount(1);
   await costco.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would make a Costco meal-prep launch viable?');
   await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Costco Meal Prep Strategy');
+  await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Next.*Trader Joe’s/ })).toHaveAttribute('href', '/projects/trader-joes/');
   await page.getByRole('link', { name: /Previous.*LibTech/ }).click();
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /FP&A Profitability Dashboard/ })).toBeVisible();
 });
@@ -168,8 +171,9 @@ test('break-even map starts at the published result and responds to keyboard, dr
   const net = map.locator('[data-net]');
   await expect(net).toHaveText('−$9.29');
   await expect(map).toContainText('needs a lift of 11.1%');
-  await expect(map).toContainText('I tested 10% off only');
-  await expect(map).toContainText('not profit');
+  await expect(map.getByText('Simulated outcome', { exact: true })).toBeVisible();
+  await expect(map).toContainText('The study simulated a 10% discount');
+  await expect(map).toContainText('excludes costs beyond the discount');
 
   const discount = map.getByRole('slider', { name: /Discount/ });
   await discount.focus();
@@ -277,6 +281,12 @@ test('Copilot demo answers only from confirmed facts, keeps edits and leaves the
   await demo.getByRole('button', { name: 'Fill the form' }).click();
   await expect(snow).toHaveValue('A little');
   await expect(demo.getByLabel('Typed signature')).toHaveValue('');
+  await demo.getByRole('button', { name: 'Start over' }).click();
+  await expect(demo.getByRole('checkbox', { name: 'Tableau' })).toBeChecked();
+  await expect(demo.getByRole('checkbox', { name: 'Snowflake' })).not.toBeChecked();
+  await expect(snow).toHaveValue('');
+  await demo.getByRole('button', { name: 'Fill the form' }).click();
+  await expect(demo.getByLabel(/Which tools/)).toHaveAccessibleDescription('Simulated AI selection from confirmed facts');
   const axe = await new AxeBuilder({ page }).include('.demo').analyze();
   expect(axe.violations.map((v) => v.id)).toEqual([]);
 });

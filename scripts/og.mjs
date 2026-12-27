@@ -22,6 +22,7 @@ const cards = [
   { file: 'fpa-dashboard', eyebrow: 'Case study · BI', title: 'Which spending moves with profit?', dek: 'A Tableau dashboard on two decades of public-company financials. Ads track sales; R&D tracks profit.' },
   { file: 'libtech-conjoint', eyebrow: 'Case study · Product research', title: 'How should UCF design a semester laptop loan?', dek: 'Focus groups and conjoint research informed a semester-long laptop loan included in tuition.' },
   { file: 'costco-meal-prep', eyebrow: 'Case study · Product strategy', title: 'What would make a Costco meal-prep launch viable?', dek: 'An academic launch proposal, and the sales assumption that decides whether it pays off.' },
+  { file: 'trader-joes', eyebrow: 'Case study · Customer research', title: 'Can a parking pilot improve the grocery trip?', dek: 'A Winter Park shopper survey and a proposed test of peak-hour signage and parking assistance.', badge: 'Group project' },
 ];
 
 const requested = process.argv.slice(2);

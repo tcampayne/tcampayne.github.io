@@ -1,4 +1,5 @@
 import type { Provenance } from '../components/Badge.astro';
+import { libtech } from './libtech';
 
 export interface Project {
   slug: string;
@@ -22,7 +23,7 @@ export const projects: Project[] = [
     title: 'Should we roll out a 10% discount?',
     eyebrow: 'Experimentation & causal inference',
     summary:
-      'A simulation study with a planted +8% effect. The analysis recovered it ($28.50 vs $27.99 true per user), and the cost model showed a blanket 10% discount returns −$9.29 per user in net revenue after discount costs.',
+      'A simulation study with a planted +8% effect. The analysis recovered it ($28.50 vs $27.99 true per user). The cost model estimated a −$9.29 net revenue impact per user for a blanket 10% discount.',
     provenance: ['simulated', 'public-data'],
     tools: ['SQL', 'Python', 'statsmodels', 'Streamlit'],
     publish: true,
@@ -44,7 +45,7 @@ export const projects: Project[] = [
     title: 'Which spending moves with profit?',
     eyebrow: 'Business intelligence & strategy',
     summary:
-      'A two-view Tableau dashboard covering two decades of public-company financials. Advertising is the closest match for sales, while R&D is the closest match for profit.',
+      'A Tableau dashboard of public-company financials. Among the three measures compared, advertising had the highest R² with sales (36%) and R&D had the highest with profit (39%).',
     provenance: [],
     tools: ['Tableau', 'LOD expressions', 'Excel'],
     publish: true,
@@ -55,7 +56,7 @@ export const projects: Project[] = [
     title: 'How should UCF design a semester laptop loan?',
     eyebrow: 'Product discovery & pricing',
     summary:
-      'Our UCF team used focus groups and 84 conjoint responses to recommend a semester-long laptop loan included in tuition. Price and loan length drove 57% of the choice.',
+      `Our UCF team recommended a semester laptop loan included in tuition. I report ${libtech.studyResponses} study responses across the project. Price and loan length accounted for 57% of modeled attribute importance.`,
     provenance: ['group'],
     tools: ['Focus groups', 'Choice-based conjoint', 'Sawtooth Discover'],
     publish: true,
@@ -69,6 +70,17 @@ export const projects: Project[] = [
       'A UCF team launch proposal with a seven-year cash flow model. The base case clears its return hurdle, but selling 7% fewer multipacks erases the return.',
     provenance: ['group', 'projected'],
     tools: ['Python', 'Excel', 'Competitive analysis', 'Discounted cash flow'],
+    publish: true,
+  },
+  {
+    slug: 'trader-joes',
+    name: 'Trader Joe’s Shopper Access',
+    title: 'Can a parking pilot improve the grocery trip?',
+    eyebrow: 'Customer research',
+    summary:
+      'Our UCF team surveyed Winter Park shoppers and identified parking as a pain point. I used the results to propose testing better signage and peak-hour parking assistance.',
+    provenance: ['group'],
+    tools: ['Survey design', 'Cross-tabulation'],
     publish: true,
   },
 ];

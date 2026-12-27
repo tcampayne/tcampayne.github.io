@@ -1,0 +1,78 @@
+---
+import ParkingExplorer from '../../components/ParkingExplorer.astro';
+import ParkingWait from '../../components/ParkingWait.astro';
+import { projects } from '../../data/projects';
+import { parkingSample } from '../../data/trader-joes';
+import CaseStudy from '../../layouts/CaseStudy.astro';
+
+const project = projects.find(({ slug }) => slug === 'trader-joes')!;
+---
+<CaseStudy
+  slug={project.slug}
+  title={project.title}
+  dek="A UCF team study of shopper access at the Winter Park Trader Joe’s."
+  description="How a UCF student team used a branching survey to study parking at Trader Joe’s and propose a test of peak-hour signage and assistance."
+  provenance={project.provenance}
+  facts={[
+    { term: 'My role', detail: 'I worked across questionnaire design, analysis and recommendations on our UCF team.' },
+    { term: 'Research', detail: `153 submissions, 105 passed screening, ${parkingSample} answered both parking questions used here.` },
+    { term: 'Decision', detail: 'Pilot clearer signs and peak-hour parking assistance at the existing lot.' },
+  ]}
+  links={[
+    { label: 'Explore the parking responses', href: '#explore' },
+    { label: 'Compare the statistical tests', href: '#tests' },
+    { label: 'See the pilot design', href: '#pilot' },
+  ]}
+>
+  <Fragment slot="summary">
+    <p>Winter Park shoppers rated product quality above 4 out of 5 and ease of parking just 1.9. <strong>Half of the {parkingSample} respondents who answered both parking questions reported a typical search of 6–10 minutes.</strong> I would test clearer signage and peak-hour parking assistance before committing to a larger change.</p>
+  </Fragment>
+  <Fragment slot="lead"><ParkingWait /></Fragment>
+
+  <h2 id="findings">What the survey told us</h2>
+  <p>We used a branching questionnaire to separate feedback about Trader Joe’s generally from questions for people who had visited the Winter Park store. The local branch asked about parking search time and whether respondents had ever left without shopping.</p>
+  <p>Of 153 submissions, 105 passed screening. The table matching those two parking questions contained {parkingSample} responses. I used that smaller group to compare search times with reports of leaving.</p>
+  <ParkingExplorer />
+
+  <h2 id="tests">Does a longer search cost the store a visit?</h2>
+  <p>Someone who typically parks in six minutes might have left on a day they searched for twenty. Because the survey paired a typical wait with a question about <em>ever</em> leaving, it can’t tell us how often a long search ended a particular trip.</p>
+  <dl class="tests">
+    <div>
+      <dt>Search time and ease of parking</dt>
+      <dd>People who typically searched longer tended to rate parking as harder. The association was modest.</dd>
+      <dd class="stat">Spearman ρ = −0.267 · p = .018</dd>
+    </div>
+    <div>
+      <dt>Ease of parking and leaving</dt>
+      <dd>People who had left rated ease of parking 1.37 on average, compared with 1.88 among those who had never left.</dd>
+      <dd class="stat">Mean difference −0.51 · t = −2.42 · p = .018</dd>
+    </div>
+    <div>
+      <dt>Search time and leaving</dt>
+      <dd>The comparison across all five time groups was inconclusive. Four of the ten expected cell counts were below five, making the chi-square approximation less reliable.</dd>
+      <dd class="stat">Pearson χ²(4) = 7.01 · p = .135</dd>
+    </div>
+  </dl>
+  <p>The sample skewed young and included many students. I’d use these self-reports to identify where to test improvements. Estimating lost visits or sales would require direct observation.</p>
+
+  <h2 id="pilot">How I’d test a better arrival experience</h2>
+  <p>Our team proposed better directions, parking attendants and overflow parking. I’d start with temporary signs and an attendant because the store could test both in the existing lot.</p>
+  <ol class="pilot">
+    <li><strong>Choose comparable times.</strong> Pair weekend periods by day and hour. Randomly assign one period in each pair to the new setup and keep the other under normal operations. Record weather, local events and starting occupancy.</li>
+    <li><strong>Count each visit.</strong> Measure the share of arriving cars that exit without parking. Separately time the search for cars that park. Track inbound traffic, queue spillover and staffing hours in both conditions.</li>
+    <li><strong>Decide whether to expand.</strong> Set a minimum worthwhile reduction in exits and a staffing budget before starting. Compare paired periods and report uncertainty. Expand only if the reduction clears that target within budget and queues stay manageable.</li>
+  </ol>
+  <p class="callout">A faster average search could hide more drivers giving up. That’s why I’d make exits without parking the primary measure and use search time to help explain the result.</p>
+  <p class="small muted">Source: independent UCF team study of Trader Joe’s in Winter Park, Tables 1–3. The pilot is a proposal.</p>
+</CaseStudy>
+<style>
+  .tests { margin: var(--s-5) 0; border-top: 1px solid var(--border); }
+  .tests div { padding-block: var(--s-4); border-bottom: 1px solid var(--border); }
+  dt { font-weight: 600; }
+  dd { margin: var(--s-1) 0 0; color: var(--text-muted); }
+  .stat { font-family: var(--font-mono); font-size: .8125rem; color: #ffd3a1; margin-top: var(--s-2); }
+  .pilot { padding-left: 1.4rem; }
+  .pilot li { margin-bottom: var(--s-4); padding-left: var(--s-2); }
+  .pilot li::marker { color: #ffd3a1; font-weight: 600; }
+  #tests, #pilot { scroll-margin-top: 80px; }
+</style>

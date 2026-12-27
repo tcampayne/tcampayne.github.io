@@ -1,6 +1,9 @@
 // UCF team's final LibTech report, results and scenario exhibits.
 export const libtech = {
-  responses: 84,
+  // Overall counts supplied by Tristen. The final report documents the modeled subset.
+  studyResponses: 300,
+  focusGroupSizes: [12, 12],
+  modeledResponses: 84,
   relativeImportance: [
     { label: 'Price', value: 31.71 },
     { label: 'Loan duration', value: 25.39 },

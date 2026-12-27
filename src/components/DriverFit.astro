@@ -8,7 +8,7 @@ const fits = [
 const MAX = 45;
 ---
 <figure class="lab lab-ice fit">
-  <figcaption><strong>Ad spend tracks sales. R&D tracks profit.</strong><p>How much of the difference between companies each line item lines up with (R²).</p></figcaption>
+  <figcaption><strong>Advertising leads for sales. R&D leads for profit.</strong><p>R² from separate trend lines for the three measures in the Tableau Drivers view.</p></figcaption>
   <div class="cols">
     {(['sales', 'profit'] as const).map((k) => {
       const top = Math.max(...fits.map((f) => f[k]));
@@ -27,7 +27,7 @@ const MAX = 45;
       );
     })}
   </div>
-  <p class="small muted note">Each one is a separate trend line. Large companies spend more on everything, so this shows what moves together, not what causes profit.</p>
+  <p class="small muted note">The fits show associations across companies and are sensitive to differences in company size.</p>
 </figure>
 <style>
   .fit { margin: 0 0 var(--s-6); }

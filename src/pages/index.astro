@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ParkingWait from '../components/ParkingWait.astro';
 import WeeklyChart from '../components/WeeklyChart.astro';
 import Ambient from '../components/Ambient.astro';
 import BreakEvenMap from '../components/BreakEvenMap.astro';
@@ -29,7 +30,6 @@ const experience = [
           <p class="eyebrow hero-eyebrow">{site.eyebrow}</p>
           <h1 id="name" class="display">{site.name}</h1>
           <p class="tagline">{site.headline}</p>
-          <p class="lede">{site.lede}</p>
           <div class="cta">
             <a class="btn btn-primary" href="#work">View my work <span aria-hidden="true">↓</span></a>
             <a class="btn btn-secondary" href={site.links.linkedin} rel="noopener">LinkedIn<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a>
@@ -68,6 +68,7 @@ const experience = [
           {proj.slug === 'fpa-dashboard' && <Image class="dashboard-preview" src={fpaShot} alt="" widths={[560, 900]} sizes="(min-width: 1120px) 480px, (min-width: 768px) 45vw, 90vw" />}
           {proj.slug === 'libtech-conjoint' && <LoanWalk />}
           {proj.slug === 'costco-meal-prep' && <CashFlowCard />}
+          {proj.slug === 'trader-joes' && <ParkingWait compact />}
         </ProjectCard>
       ))}
     </div>
@@ -91,8 +92,7 @@ const experience = [
   .display { font-size: clamp(2.375rem, 1.6rem + 3.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 var(--s-4); }
   .hero-grid { display: grid; gap: var(--s-7); }
   .intro { max-width: 34rem; }
-  .tagline { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); line-height: 1.35; letter-spacing: -0.01em; margin-bottom: var(--s-4); }
-  .lede { color: var(--soft); margin-bottom: var(--s-5); }
+  .tagline { font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem); line-height: 1.35; letter-spacing: -0.01em; margin-bottom: var(--s-5); }
   .cta { display: flex; flex-wrap: wrap; gap: var(--s-3); }
   .hero .btn-secondary:hover { background: rgb(255 255 255 / .08); }
   .edu { color: var(--soft); margin: var(--s-5) 0 0; }

@@ -1,0 +1,42 @@
+---
+import { parkingTimes, parkingSample } from '../data/trader-joes';
+
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const maxCount = Math.max(...parkingTimes.map(({ count }) => count));
+---
+<figure class:list={['parking-chart', { compact, lab: !compact }]}>
+  <figcaption>
+    <strong>Time spent looking for parking</strong>
+    {!compact && <p class="small muted">Typical wait reported by {parkingSample} respondents who answered both parking questions.</p>}
+  </figcaption>
+  <ul class="columns">
+    {parkingTimes.map(({ label, tick, count }) => (
+      <li class:list={{ highest: count === maxCount }}>
+        <span class="sr-only">{label}: </span><strong>{count}</strong><span class="sr-only"> respondents</span>
+        <span aria-hidden="true" class="bar" style={`--height:${(count / 40) * 100}%`}></span>
+        <span aria-hidden="true" class="tick">{tick}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="units small muted">Minutes</p>
+</figure>
+<style>
+  .parking-chart { width: 100%; margin: 0; min-width: 0; }
+  .lab::before { background: linear-gradient(115deg, #FFC286, #7BB8A2); }
+  figcaption { margin-bottom: var(--s-4); }
+  figcaption strong { font-size: 1.125rem; }
+  figcaption p { margin: var(--s-1) 0 0; }
+  .columns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(4px, 2vw, 20px); padding: 0; margin: 0; list-style: none; }
+  .columns li { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 5px; margin: 0; height: 152px; }
+  .columns strong { color: var(--text-muted); font-size: var(--fs-small); font-weight: 500; }
+  .bar { align-self: end; height: var(--height); width: min(70%, 56px); border-radius: 6px 6px 2px 2px; background: #75839F; }
+  .highest strong { color: #FFD3A1; font-weight: 700; }
+  .highest .bar { background: linear-gradient(#FFD3A1, #D79483); }
+  .tick { font-size: 0.75rem; white-space: nowrap; }
+  .units { margin: var(--s-2) 0 0; text-align: center; }
+  .compact { max-width: 380px; }
+  .compact figcaption { margin-bottom: var(--s-2); }
+  .compact figcaption strong { font-size: var(--fs-small); }
+  .compact .columns li { height: clamp(60px, 18vw, 135px); }
+</style>

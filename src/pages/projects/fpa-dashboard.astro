@@ -15,7 +15,7 @@ const repo = 'https://github.com/tcampayne/fpa-profitability-market-trends-dashb
   provenance={[]}
   facts={[
     { term: 'Question', detail: 'Which spending lines up most closely with sales, and which with profit?' },
-    { term: 'Finding', detail: 'Advertising is the closest match for sales. R&D is the closest match for profit. Long-term debt matches neither.' },
+    { term: 'Finding', detail: 'Of the three measures compared, advertising fits sales best and R&D fits profit best.' },
     { term: 'My role', detail: 'Independent project covering data preparation, financial metric development, dashboard design and statistical analysis of profitability drivers.' },
     { term: 'Data', detail: 'Annual public-company financials in USD millions, mainly fiscal years 2000–2023.' },
     { term: 'Techniques', detail: 'Calculated fields, LOD expressions, parameters, sets, trend lines' },
@@ -28,7 +28,7 @@ const repo = 'https://github.com/tcampayne/fpa-profitability-market-trends-dashb
   ]}
 >
   <Fragment slot="summary">
-    <p>Finance teams need to see quickly what their spending lines up with. I built a two-view Tableau dashboard covering two decades of public-company financials. <strong>Advertising is the closest match for sales (R² 36%), but R&D is the closest match for profit (39%)</strong>. Long-term debt explains almost nothing.</p>
+    <p>I built a two-view Tableau dashboard to explore two decades of public-company financials. Of the three measures in its Drivers view, <strong>advertising had the highest R² for sales (36%) and R&D had the highest for profit (39%)</strong>.</p>
   </Fragment>
 
   <Fragment slot="lead">

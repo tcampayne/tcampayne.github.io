@@ -1,7 +1,7 @@
 ---
 import Badge from './Badge.astro';
 import { weekly as w, usd } from '../data/promotion';
-// Real data: weekly mean revenue per active user-week by arm, computed from the Promotion repo's panel_df.csv.
+// Simulated revenue per active user-week by arm, computed from the Promotion repo's panel_df.csv.
 interface Props { compact?: boolean; }
 const { compact = false } = Astro.props;
 const W = 640, H = compact ? 400 : 300;
@@ -31,7 +31,7 @@ const gap = ((w.treated[6] / w.control[6] - 1) * 100).toFixed(1);
     <text x={x(last) + 12} y={y(w.treated[last]) + 4} class="end treated-l">Treatment</text>
     <text x={x(last) + 12} y={y(w.control[last]) + 4} class="end control-l">Control</text>
     {!compact && [0, 3, 6, 9, 11].map((i) => <text x={x(i)} y={H - pad.b + 22} text-anchor="middle" class="tick">Wk {i}</text>)}
-    {compact && <text x={pad.l} y={H - 14} class="cap">Mean revenue per active user-week · weeks 1–11 · real panel data</text>}
+    {compact && <text x={pad.l} y={H - 14} class="cap">Simulated revenue per active user-week · weeks 1–11</text>}
   </svg>
   {!compact && (
     <figcaption>

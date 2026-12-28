@@ -40,6 +40,12 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 160ms; }
+}
 ::selection { background: #bfcaff; color: var(--bg); }
 body {
   margin: 0; background: radial-gradient(90rem 34rem at 85% -8rem, #241F5C 0%, transparent 70%) no-repeat, var(--bg); color: var(--text);
@@ -80,18 +86,16 @@ li + li { margin-top: var(--s-2); }
 .skip-link:focus { top: var(--s-3); }
 
 .btn { font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-5); border-radius: var(--r-btn); font-weight: 600; font-size: 0.9375rem; text-decoration: none; border: 1px solid transparent; transition: background-color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease); }
-.btn-primary { background: var(--btn-bg); color: var(--btn-text); }
+.btn-primary { background: var(--btn-bg); color: var(--btn-text); box-shadow: inset 0 1px #fff, 0 5px 22px #aabaff1a; }
 .btn-primary:hover { background: #FFFFFF; }
-.btn-secondary { background: transparent; border-color: var(--border-strong); color: var(--text); }
+.btn-secondary { background: #afc2ff09; border-color: var(--border-strong); color: var(--text); }
 .btn-secondary:hover { background: var(--surface-2); }
 
-.btn-primary { box-shadow: inset 0 1px #fff, 0 5px 22px #aabaff1a; }
-.btn-secondary { background: #afc2ff09; }
 .btn:active { box-shadow: inset 0 2px 6px #07092533; }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .btn { transition: transform .2s var(--ease), background-color .2s, box-shadow .2s; }
-  .btn:hover { transform: translateY(-2px); }
-  .btn:active { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform 160ms var(--ease), background-color 160ms, box-shadow 160ms; }
+  @media (hover: hover) { .btn:hover { transform: translateY(-2px); } }
+  .btn:active { transform: scale(.98); transition-duration: 70ms; }
 }
 input[type='range'] {
   width: 100%; min-width: 0; height: 36px; margin: 0; cursor: pointer; appearance: none; background: none; border-radius: 99px;

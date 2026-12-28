@@ -1,18 +1,52 @@
 ---
 import { site } from '../data/site';
 const isHome = Astro.url.pathname === '/';
+const isProject = Astro.url.pathname.startsWith('/projects/');
 ---
 <header class="site-nav">
   <nav class="container nav-inner" aria-label="Primary">
     <a class="wordmark" href="/" aria-current={isHome ? 'page' : undefined}><span aria-hidden="true">TC<span class="dot">.</span></span><span class="sr-only">{site.name}, home</span></a>
     <ul>
-      <li><a href="/#work">Work</a></li>
-      <li class="hide-sm"><a href="/#experience">Experience</a></li>
+      <li><a href="/#work" aria-current={isProject ? 'location' : undefined}>Work</a></li>
+      <li><a href="/#experience">Experience</a></li>
       <li><a href="/#contact">Contact</a></li>
       <li class="hide-sm"><a href={site.links.github} rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens external site)</span></a></li>
     </ul>
   </nav>
 </header>
+<script>
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'))
+    .map(section => ({
+      section,
+      link: document.querySelector<HTMLAnchorElement>(`.site-nav a[href$="#${section.id}"]`),
+    }))
+    .filter(item => item.link);
+
+  if (sections.length) {
+    let active: HTMLAnchorElement | null = null;
+    let frame = 0;
+    function updateLocation() {
+      frame = 0;
+      const marker = Math.max(90, innerHeight * 0.3);
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      let current: HTMLAnchorElement | null = null;
+      for (const { section, link } of sections) {
+        if (atEnd || section.getBoundingClientRect().top <= marker) current = link;
+      }
+      if (current === active) return;
+      active?.removeAttribute('aria-current');
+      current?.setAttribute('aria-current', 'location');
+      active = current;
+    }
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updateLocation);
+    }
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('pageshow', scheduleUpdate);
+    scheduleUpdate();
+  }
+</script>
 <style>
   .site-nav { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: saturate(1.4) blur(20px); border-bottom: 1px solid rgb(166 176 195 / .14); }
   .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 62px; gap: var(--s-4); }
@@ -22,7 +56,12 @@ const isHome = Astro.url.pathname === '/';
   li + li { margin-top: 0; }
   ul a { position: relative; transition: color .2s; color: var(--text-muted); text-decoration: none; font-size: 0.9375rem; padding-block: var(--s-3); display: inline-block; }
   ul a::after { content: ''; position: absolute; inset: auto 0 7px; height: 1px; background: linear-gradient(90deg, var(--accent), #c3afff); transform: scaleX(0); transition: transform .2s var(--ease); }
-  ul a:is(:hover,:focus-visible)::after { transform: scaleX(1); }
-  ul a:hover { color: var(--text); }
+  ul a:is(:hover,:focus-visible,[aria-current])::after { transform: scaleX(1); }
+  ul a:is(:hover,[aria-current]) { color: var(--text); }
   @media (max-width: 640px) { .hide-sm { display: none; } ul { gap: var(--s-4); } }
+  @media (max-width: 375px) {
+    .nav-inner { gap: 8px; padding-inline: 16px; }
+    ul { gap: 12px; }
+    ul a { font-size: .875rem; }
+  }
 </style>

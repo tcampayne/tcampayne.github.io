@@ -23,7 +23,7 @@ export const projects: Project[] = [
     title: 'Should we roll out a 10% discount?',
     eyebrow: 'Experimentation & causal inference',
     summary:
-      'Would a 10% discount pay for itself? I simulated a randomized test using orders from 55,102 Instacart customers. Even with an estimated 8.2% sales lift, the discount cut modeled net revenue by $9.29 per customer.',
+      'I simulated a randomized 10% discount offer using order histories from 55,102 high-value Instacart customers. I used SQL and Python to estimate incremental sales and check the result with difference-in-differences. Despite an estimated 8.2% lift, modeled net revenue fell $9.29 per customer.',
     provenance: ['simulated', 'public-data'],
     tools: ['SQL', 'Python', 'statsmodels', 'Streamlit'],
     publish: true,
@@ -34,7 +34,7 @@ export const projects: Project[] = [
     title: 'An AI copilot that drafts, but never submits',
     eyebrow: 'Applied AI & product development',
     summary:
-      'How much of a job application can AI safely fill in? I designed a browser extension that uses verified facts, flags gaps for review and leaves submission to the applicant.',
+      'I designed a browser extension to speed up job applications without inventing answers. I defined when to use rules, consult an LLM or ask the applicant, then tested whether the extension preserved edits and left unsupported fields blank.',
     provenance: ['synthetic'],
     tools: ['Python', 'LLM structured output', 'Browser extension', 'pytest'],
     publish: true,
@@ -45,7 +45,7 @@ export const projects: Project[] = [
     title: 'Which spending moves with profit?',
     eyebrow: 'Business intelligence & strategy',
     summary:
-      'Which financial measures track sales and profit most closely? I compared three in Tableau across two decades of company data. Advertising had the strongest link to sales and R&D to profit.',
+      'I built a Tableau dashboard to compare public companies across two decades of financial data. I used regression to examine how advertising, R&D and long-term debt related to performance. Advertising tracked sales most closely, while R&D tracked profit.',
     provenance: [],
     tools: ['Tableau', 'LOD expressions', 'Excel'],
     publish: true,
@@ -56,7 +56,7 @@ export const projects: Project[] = [
     title: 'How should UCF design a semester laptop loan?',
     eyebrow: 'Product discovery & pricing',
     summary:
-      `What would make a laptop loan work for UCF students? Our study drew ${libtech.studyResponses} responses overall. My conjoint analysis identified price and loan length as the top priorities, guiding our proposal for a semester loan included in tuition.`,
+      `I helped design a UCF laptop lending study with ${libtech.studyResponses} responses overall and two focus groups of 12. I used choice-based conjoint analysis in Sawtooth to compare pricing and loan options. Our team recommended a semester loan included in tuition.`,
     provenance: ['group'],
     tools: ['Focus groups', 'Choice-based conjoint', 'Sawtooth Discover'],
     publish: true,
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     title: 'What would make a Costco meal-prep launch viable?',
     eyebrow: 'Product strategy & financial modeling',
     summary:
-      'Should Costco launch a meal prep line? I tested our team’s seven-year cash flow model in Python. Selling about 7% fewer multipacks than planned would erase the projected return.',
+      'I evaluated a proposed meal prep line for Costco’s food courts and warehouses. I helped set prices and plan the rollout, then rebuilt our seven-year Excel model in Python. Selling about 7% fewer multipacks than planned would erase the projected $32.03M in net present value.',
     provenance: ['group', 'projected'],
     tools: ['Python', 'Excel', 'Competitive analysis', 'Discounted cash flow'],
     publish: true,
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     title: 'Can a parking pilot improve the grocery trip?',
     eyebrow: 'Customer research',
     summary:
-      'Were shoppers leaving the Winter Park Trader Joe’s without finding parking? I analyzed our shopper survey and found that parking ease scored just 1.9 out of 5. I proposed a weekend test of clearer signs and parking assistance.',
+      'I helped design a Trader Joe’s survey that drew 153 submissions. I used a chi-square test to analyze 78 shoppers’ responses about parking in Winter Park. The link between search time and leaving without shopping was inconclusive, so I proposed testing signage and parking assistance.',
     provenance: ['group'],
     tools: ['Survey design', 'Cross-tabulation'],
     publish: true,

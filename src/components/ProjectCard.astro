@@ -5,7 +5,7 @@ interface Props { project: Project; wide?: boolean; flip?: boolean; tall?: boole
 const { project: p, wide = false, flip = false, tall = false } = Astro.props;
 ---
 <article class:list={['card', { wide, flip, tall }]}>
-  <div class={`visual art-${p.slug}`} aria-hidden="true"><div class="frame"><slot /></div></div>
+  <div class={`visual art-${p.slug}`} aria-hidden={p.slug !== 'costco-meal-prep'}><div class="frame"><slot /></div></div>
   <div class="body">
     <h3><a href={`/projects/${p.slug}/`} class="stretched">{p.name}</a></h3>
     <p class="sub">{p.eyebrow}</p>

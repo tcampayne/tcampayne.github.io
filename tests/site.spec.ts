@@ -148,18 +148,18 @@ test('case-study mobile order: findings and visuals come before the key-facts pa
 test('all six projects are listed and Costco links to the shopper research case', async ({ page }) => {
   await page.goto('/#work');
   await expect(page.locator('#work article h3 a')).toHaveText([
-    'Promotion Incrementality',
+    'Promotion Incrementality & Causal Inference',
     'AI Application Copilot',
     'FP&A Profitability Dashboard',
-    'LibTech Semester Access',
-    'Costco Meal Prep Strategy',
-    'Trader Joe’s Shopper Access',
+    'LibTech Conjoint & Pricing Analysis',
+    'Costco Capital Budgeting & Launch Strategy',
+    'Trader Joe’s Shopper Research',
   ]);
-  const costco = page.getByRole('link', { name: /Costco Meal Prep Strategy/ });
+  const costco = page.getByRole('link', { name: /Costco Capital Budgeting & Launch Strategy/ });
   await expect(costco).toHaveCount(1);
   await costco.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('What would make a Costco meal-prep launch viable?');
-  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Costco Meal Prep Strategy');
+  await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toContainText('Costco Capital Budgeting & Launch Strategy');
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /Next.*Trader Joe’s/ })).toHaveAttribute('href', '/projects/trader-joes/');
   await page.getByRole('link', { name: /Previous.*LibTech/ }).click();
   await expect(page.getByRole('navigation', { name: 'More projects' }).getByRole('link', { name: /FP&A Profitability Dashboard/ })).toBeVisible();

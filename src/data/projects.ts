@@ -19,7 +19,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     slug: 'promotion-incrementality',
-    name: 'Promotion Incrementality',
+    name: 'Promotion Incrementality & Causal Inference',
     title: 'Should we roll out a 10% discount?',
     eyebrow: 'Experimentation & causal inference',
     summary:
@@ -52,7 +52,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'libtech-conjoint',
-    name: 'LibTech Semester Access',
+    name: 'LibTech Conjoint & Pricing Analysis',
     title: 'How should UCF design a semester laptop loan?',
     eyebrow: 'Product discovery & pricing',
     summary:
@@ -63,7 +63,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'costco-meal-prep',
-    name: 'Costco Meal Prep Strategy',
+    name: 'Costco Capital Budgeting & Launch Strategy',
     title: 'What would make a Costco meal-prep launch viable?',
     eyebrow: 'Product strategy & financial modeling',
     summary:
@@ -74,7 +74,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'trader-joes',
-    name: 'Trader Joe’s Shopper Access',
+    name: 'Trader Joe’s Shopper Research',
     title: 'Can a parking pilot improve the grocery trip?',
     eyebrow: 'Customer research',
     summary:

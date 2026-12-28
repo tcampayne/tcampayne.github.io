@@ -23,7 +23,7 @@ export const projects: Project[] = [
     title: 'Should we roll out a 10% discount?',
     eyebrow: 'Experimentation & causal inference',
     summary:
-      'A simulation study with a planted +8% effect. The analysis recovered it ($28.50 vs $27.99 true per user). The cost model estimated a −$9.29 net revenue impact per user for a blanket 10% discount.',
+      'Would a 10% discount pay for itself? I simulated a randomized test using orders from 55,102 Instacart customers. Even with an estimated 8.2% sales lift, the discount cut modeled net revenue by $9.29 per customer.',
     provenance: ['simulated', 'public-data'],
     tools: ['SQL', 'Python', 'statsmodels', 'Streamlit'],
     publish: true,
@@ -34,7 +34,7 @@ export const projects: Project[] = [
     title: 'An AI copilot that drafts, but never submits',
     eyebrow: 'Applied AI & product development',
     summary:
-      'A human-in-the-loop browser assistant: deterministic routing first, evidence-grounded LLM answers that abstain when unsupported, an evaluation framework, and a person who reviews and clicks every Submit.',
+      'How much of a job application can AI safely fill in? I designed a browser extension that uses verified facts, flags gaps for review and leaves submission to the applicant.',
     provenance: ['synthetic'],
     tools: ['Python', 'LLM structured output', 'Browser extension', 'pytest'],
     publish: true,
@@ -45,7 +45,7 @@ export const projects: Project[] = [
     title: 'Which spending moves with profit?',
     eyebrow: 'Business intelligence & strategy',
     summary:
-      'A Tableau dashboard of public-company financials. Among the three measures compared, advertising had the highest R² with sales (36%) and R&D had the highest with profit (39%).',
+      'Which financial measures track sales and profit most closely? I compared three in Tableau across two decades of company data. Advertising had the strongest link to sales and R&D to profit.',
     provenance: [],
     tools: ['Tableau', 'LOD expressions', 'Excel'],
     publish: true,
@@ -56,7 +56,7 @@ export const projects: Project[] = [
     title: 'How should UCF design a semester laptop loan?',
     eyebrow: 'Product discovery & pricing',
     summary:
-      `Our UCF team recommended a semester laptop loan included in tuition. I report ${libtech.studyResponses} study responses across the project. Price and loan length accounted for 57% of modeled attribute importance.`,
+      `What would make a laptop loan work for UCF students? Our study drew ${libtech.studyResponses} responses overall. My conjoint analysis identified price and loan length as the top priorities, guiding our proposal for a semester loan included in tuition.`,
     provenance: ['group'],
     tools: ['Focus groups', 'Choice-based conjoint', 'Sawtooth Discover'],
     publish: true,
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     title: 'What would make a Costco meal-prep launch viable?',
     eyebrow: 'Product strategy & financial modeling',
     summary:
-      'A UCF team launch proposal with a seven-year cash flow model. The base case clears its return hurdle, but selling 7% fewer multipacks erases the return.',
+      'Should Costco launch a meal prep line? I tested our team’s seven-year cash flow model in Python. Selling about 7% fewer multipacks than planned would erase the projected return.',
     provenance: ['group', 'projected'],
     tools: ['Python', 'Excel', 'Competitive analysis', 'Discounted cash flow'],
     publish: true,
@@ -78,7 +78,7 @@ export const projects: Project[] = [
     title: 'Can a parking pilot improve the grocery trip?',
     eyebrow: 'Customer research',
     summary:
-      'Our UCF team surveyed Winter Park shoppers and identified parking as a pain point. I used the results to propose testing better signage and peak-hour parking assistance.',
+      'Were shoppers leaving the Winter Park Trader Joe’s without finding parking? I analyzed our shopper survey and found that parking ease scored just 1.9 out of 5. I proposed a weekend test of clearer signs and parking assistance.',
     provenance: ['group'],
     tools: ['Survey design', 'Cross-tabulation'],
     publish: true,
